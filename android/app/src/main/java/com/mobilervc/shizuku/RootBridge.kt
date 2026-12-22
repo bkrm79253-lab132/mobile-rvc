@@ -123,7 +123,7 @@ object RootBridge {
                 val exit = if (p.isAlive) "انتهت المهلة" else "رمز الخروج ${p.exitValue()}"
                 Thread.sleep(100)  // let the reader collect the last lines
                 val out = output.toString().trim().lines().takeLast(3).joinToString(" / ")
-                error = if (out.isEmpty()) exit else "$exit：$out"
+                error = if (out.isEmpty()) exit else "$exit: $out"
                 state = State.DENIED
                 stopProcess()
                 return null

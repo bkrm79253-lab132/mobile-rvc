@@ -71,10 +71,10 @@ object ShellBridge {
         RootBridge.refresh()
         if (RootBridge.available) {
             connectRoot(ctx)?.let { return it }
-            errors += "Root：${RootBridge.error}"
+            errors += "Root: ${RootBridge.error}"
         }
         if (errors.isEmpty()) errors += "يلزم Shizuku أو Root (Shizuku $shizukuText، ولا يوجد Root)"
-        lastError = errors.joinToString("；")
+        lastError = errors.joinToString("؛ ")
         return null
     }
 

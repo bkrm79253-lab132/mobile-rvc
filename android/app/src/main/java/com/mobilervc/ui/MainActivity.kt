@@ -222,7 +222,6 @@ private fun Screen() {
         }
     }
     var showImport by remember { mutableStateOf(false) }
-    var showLibrary by remember { mutableStateOf(false) }
     val basePack = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { u -> c.importBasePack { ctx.contentResolver.openInputStream(u)!! } }
     }
@@ -280,11 +279,10 @@ private fun Screen() {
         }
     }
 
-    if (showImport) ImportDialog(onDismiss = { showImport = false }, onLibrary = { showImport = false; showLibrary = true }) { pth, idx ->
+    if (showImport) ImportDialog(onDismiss = { showImport = false }) { pth, idx ->
         showImport = false
         c.importModel(pth, idx)
     }
-    if (showLibrary) ModelLibraryDialog(onDismiss = { showLibrary = false })
     c.shared?.let { sh -> SharedFilesDialog(sh) }
     Converter.finished?.let { r -> FinishedDialog(r) }
     c.message?.let { msg -> MessageDialog(msg) { c.message = null } }
@@ -484,10 +482,10 @@ private fun ModelSection(onImport: () -> Unit) {
         val m = c.models.firstOrNull { it.id == c.settings.modelId }
         if (uri != null && m != null) c.attachIndex(m, uri)
     }
-    Section("model", "الصوت", summary = current?.name ?: "لم يُختر") {
+    Section("model", "أصوات بشرية", summary = current?.name ?: "لم يُختر صوت") {
         SelectField(
-            text = current?.let { "${it.name}（${it.version}，${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""}）" } ?: "لم يُختر صوت",
-            items = models.map { it.id to "${it.name}（${it.version}，${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""}）" },
+            text = current?.let { "${it.name} (${it.version}، ${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""})" } ?: "لم يُختر صوت",
+            items = models.map { it.id to "${it.name} (${it.version}، ${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""})" },
             placeholder = "لا يوجد صوت بعد، استورد ملف .pth أولًا",
         ) { id -> c.update { st -> st.copy(modelId = id) } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

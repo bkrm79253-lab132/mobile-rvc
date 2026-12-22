@@ -209,6 +209,26 @@ object Converter {
         }
         ?.sortedByDescending { it.created } ?: emptyList()
 
+    /** A free file name in the results folder (the fun voices write here too). */
+    fun newOutFile(stem: String, ext: String): File {
+        val safe = sanitize(stem).ifBlank { "audio" }
+        return generateSequence(1) { it + 1 }
+            .map { File(outDir, if (it == 1) "$safe.$ext" else "$safe ($it).$ext") }
+            .first { !it.exists() }
+    }
+
+    /** Registers a file made outside the RVC conversion (a fun voice) in the results list. */
+    fun addResult(file: File, source: String, label: String, durationS: Double) {
+        runCatching {
+            File(file.path + ".json").writeText(
+                JSONObject().put("source", source).put("model", label).put("pitch", 0)
+                    .put("format", file.extension).put("duration_s", durationS)
+                    .put("created", System.currentTimeMillis()).toString(),
+            )
+        }
+        results = list()
+    }
+
     fun delete(r: Result) {
         r.file.delete()
         File(r.file.path + ".json").delete()

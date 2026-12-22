@@ -192,7 +192,7 @@ object RvcController {
             if (pth != null || idx != null) shared = SharedFiles(pth, idx)
             when {
                 pth == null && idx == null && audio == null -> message =
-                    if (rejected.size == 1 && why != null) "${rejected[0]}：$why"
+                    if (rejected.size == 1 && why != null) "${rejected[0]}: $why"
                     else "غير مدعوم: ${rejected.joinToString()}\nافتح ملف صوت أو فيديو لتغيير الصوت، أو استورد نموذج .pth الذي يصدّره RVC مع فهرس added_*.index."
                 rejected.isNotEmpty() -> message = "تم تجاهل: ${rejected.joinToString()}" + (why?.let { "\n$it" } ?: "")
             }
