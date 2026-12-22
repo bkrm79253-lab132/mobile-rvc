@@ -24,7 +24,7 @@ object ShellBridge {
         }
 
     /** Name of the backend in use (or of both while none is), for messages. */
-    val name: String get() = backend?.label ?: "Shizuku / Root"
+    val name: String get() = "التطبيق المساعد"
 
     val shizukuUsable: Boolean
         get() = ShizukuBridge.state == ShizukuBridge.State.READY || ShizukuBridge.state == ShizukuBridge.State.CONNECTED
@@ -38,9 +38,9 @@ object ShellBridge {
      * AOSP grants that to the shell user from Android 13 (root has it everywhere).
      */
     const val NEEDS_ANDROID_13 =
-        "الميكروفون الافتراضي ما يشتغلش على أندرويد ١١ و١٢ من غير روت. لازم أندرويد ١٣ أو أحدث، أو روت. " +
-            "قبل ١٣ النظام ما بيديش Shizuku الصلاحية اللي تحوّل بيها ميكروفون التطبيقات التانية، " +
-            "فواتساب هيسجّل صوتك الحقيقي. لو ما ينفعش تحدّث ولا تعمل روت، حوّل الملف وابعته."
+        "الميكروفون الافتراضي مش هيشتغل على الموبايل ده، لأن نظامه أقدم من اللي الحاجة دي محتاجاه. " +
+            "تقدر تسجل صوتك، وتغيّره، وتسمعه، وتبعته عادي. " +
+            "لو عايز تغيّر الصوت جوه واتساب، حوّل التسجيل الأول وبعدين ابعته."
 
     /** Shizuku's state without the "Shizuku " some of its texts start with. */
     val shizukuText: String get() = ShizukuBridge.stateText.removePrefix("Shizuku ")
@@ -48,12 +48,12 @@ object ShellBridge {
     val stateText: String
         get() = when {
             backend == Backend.ROOT && RootBridge.state == RootBridge.State.CONNECTED -> "Root متصل"
-            backend == Backend.SHIZUKU && ShizukuBridge.state == ShizukuBridge.State.CONNECTED -> "Shizuku $shizukuText"
-            shizukuUsable -> "Shizuku مصرَّح"
+            backend == Backend.SHIZUKU && ShizukuBridge.state == ShizukuBridge.State.CONNECTED -> "شغّال"
+            shizukuUsable -> "مستعد"
             RootBridge.state == RootBridge.State.CONNECTING -> "بانتظار صلاحية Root…"
             RootBridge.state == RootBridge.State.AVAILABLE -> "باستخدام Root"
             RootBridge.state == RootBridge.State.DENIED -> "فشل منح صلاحية Root"
-            else -> "Shizuku $shizukuText"
+            else -> shizukuText
         }
 
     fun init() {

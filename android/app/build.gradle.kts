@@ -24,8 +24,8 @@ android {
         applicationId = "app.sawti.voice"
         minSdk = 29          // AAudio input presets (VOICE_PERFORMANCE), AudioPolicy injection
         targetSdk = 36
-        versionCode = 25
-        versionName = "0.3.9"
+        versionCode = 26
+        versionName = "0.3.10"
         ndk { abiFilters += listOf("arm64-v8a") }
         externalNativeBuild {
             cmake {

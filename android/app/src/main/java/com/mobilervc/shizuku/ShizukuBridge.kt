@@ -31,7 +31,7 @@ object ShizukuBridge {
 
     val stateText: String
         get() = when (state) {
-            State.NOT_RUNNING -> "Shizuku لا يعمل"
+            State.NOT_RUNNING -> "مقفول"
             State.NO_PERMISSION -> "غير مصرَّح"
             State.READY -> "مصرَّح"
             State.CONNECTED -> if (serviceUid == 0) "متصل (root)" else "متصل (shell)"

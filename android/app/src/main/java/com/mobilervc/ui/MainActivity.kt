@@ -691,7 +691,7 @@ private fun VirtualMicSection() {
     Section("vmic", "ميكروفون افتراضي", summary = if (ShellBridge.usable) "جاهز" else "محتاج خطوة منك") {
         Caption("ده بيخلي واتساب يسمع صوتك المتغير في المكالمات والرسائل الصوتية. شغله الأول، وبعدين افتح واتساب وسجل عادي.")
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
-            Label("Shizuku")
+            Label("التطبيق المساعد")
             Text(ShellBridge.shizukuText + if (root && !shizukuOk) " · لا يلزم مع وجود Root" else "", Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
                 color = when {
@@ -699,15 +699,18 @@ private fun VirtualMicSection() {
                     root -> cs.onSurfaceVariant
                     else -> cs.error
                 })
-            if (ShizukuBridge.state == ShizukuBridge.State.NO_PERMISSION) SmallButton("منح الصلاحية", filled = !root) { ShizukuBridge.requestPermission() }
+            if (ShizukuBridge.state == ShizukuBridge.State.NO_PERMISSION) SmallButton("اسمح له يشتغل", filled = !root) { ShizukuBridge.requestPermission() }
+            if (ShizukuBridge.state == ShizukuBridge.State.NOT_RUNNING && !root) {
+                SmallButton("نزّل التطبيق ده", filled = true, desc = "بيفتح جوجل بلاي على صفحة التطبيق المساعد اللي التطبيق محتاجه عشان يغيّر الصوت في واتساب. نزّله، افتحه مرة واحدة، وبعدين ارجع هنا.") { openPlayStore(ctx, ASSISTANT_APP_ID) }
+            }
         }
         if (root) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
             Label("Root")
             val st = RootBridge.state
-            Text(if (st == RootBridge.State.AVAILABLE && shizukuOk) "متاح (يُفضَّل Shizuku)" else RootBridge.stateText, Modifier.weight(1f),
+            Text(if (st == RootBridge.State.AVAILABLE && shizukuOk) "متاح (يُفضَّل التطبيق المساعد)" else RootBridge.stateText, Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium, color = if (st == RootBridge.State.DENIED) cs.error else cs.onSurface)
             if (!shizukuOk && (st == RootBridge.State.AVAILABLE || st == RootBridge.State.DENIED)) {
-                SmallButton(if (st == RootBridge.State.DENIED) "إعادة المحاولة" else "منح الصلاحية", filled = true, enabled = !c.running) {
+                SmallButton(if (st == RootBridge.State.DENIED) "إعادة المحاولة" else "اسمح له يشتغل", filled = true, enabled = !c.running) {
                     thread(name = "rvc-root") { ShellBridge.connectRoot(ctx) }
                 }
             }
@@ -726,9 +729,9 @@ private fun VirtualMicSection() {
             "عندما يسجّل تطبيق مثل واتساب أو تيليجرام يصله الصوت المتغيّر تلقائيًا، وفي بقية الوقت لا يُشغل الميكروفون. في أول كل تسجيل نحو 0.4–0.6 ثانية بلا صوت بشري (لن يظهر صوتك الحقيقي)، وكلما صغر طول المقطع قصرت هذه الفترة.\n" +
                 "عند تشغيل إزالة الضوضاء أو حد الاستجابة يكون الخرج صامتًا تمامًا أثناء عدم الكلام، وبعض التطبيقات تعتبر ذلك عطلًا في الميكروفون فتُنهي التسجيل فورًا؛" +
                 "خيار الضجيج الخفيف يضيف طبقة ضجيج مثل غرفة هادئة على طول التسجيل (الافتراضي −60 د.ب، ارفعه إن استمر الانقطاع)، ويعمل بعد إعادة البدء.\n" +
-                "يلزم Shizuku أو Root، أحدهما. الهاتف المُروَّت لا يحتاج Shizuku: سيطلب صلاحية Root عند البدء (في KernelSU / APatch امنح التطبيق Root من المدير أولًا)، وإن كان Shizuku مصرَّحًا فسيُستخدم أولًا.\n" +
-                "بلا روت: Shizuku يكفي من أندرويد ١٣، أما أندرويد ١١ و١٢ فلا بد فيهما من Root، لأن النظام لا يمنح Shizuku صلاحية تحويل ميكروفون التطبيقات الأخرى قبل ١٣.\n" +
-                "أول استخدام يشغّل خدمة الوصول «ميكروفون RVC الافتراضي» عبر Shizuku / Root، وتُستخدم فقط ليعمل التقاط الصوت المتغيّر مع الرسائل الصوتية في نفس الوقت، ولا تقرأ محتوى الشاشة.")
+                "محتاج تطبيق مساعد يشتغل في الخلفية. نزّله مرة واحدة من الزرار اللي فوق، افتحه مرة واحدة، وبعدين ارجع هنا.\n" +
+                "من أندرويد ١٣ وأحدث بيكفي التطبيق المساعد. قبل كده الحاجة دي مش هتشتغل، والتسجيل والتحويل والبعث شغالين عادي.\n" +
+                "أول مرة هيفتح حاجة اسمها «ميكروفون RVC الافتراضي» وبتشتغل في الخلفية عشان واتساب يسمع الصوت المتغيّر، ومش بتقرا حاجة على الشاشة.")
         ParamSlider("علو الصوت في السماعة", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
         Segmented(listOf("تسمع الصوت المتغير", "تسمع صوتك الحقيقي كمان"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
     }
@@ -781,14 +784,13 @@ private fun TabBar() {
 /** The lite APKs' one-click download of HuBERT and FCPE (the card goes away once they are built). */
 @Composable
 private fun BaseModelDownload(need: BaseModelInstaller.Need?, onImport: () -> Unit) {
-    Text("تنزيل النموذج الأساسي", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    Text("نزّل الحاجة الناقصة", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
     val total = need?.total ?: 0L
-    Caption("النسخة المختصرة لا تحتوي النموذج الأساسي (${need?.labels?.joinToString(" و ") ?: "HuBERT و FCPE"}، الإجمالي %.0f م.ب).".format(total / 1e6) +
-        "بضغطة واحدة تُنزَّل من ModelScope، ويمكن استكمالها إذا انقطعت، وبعد التثبيت تعمل تمامًا مثل النسخة الكاملة.")
+    Caption("فاضل تنزيل واحد حجمه %.0f ميجا، وبيعمل كل حاجة لوحده. اضغط «نزّل دلوقتي» واستنى لحد ما يخلص. لو النت قطع، بيكمل من مكانه.".format(total / 1e6))
     if (!BaseModelInstaller.running) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val resume = (need?.partial ?: 0L) > 0
-            SmallButton(if (resume) "متابعة التنزيل (نُزِّل %.0f م.ب)".format(need!!.partial / 1e6) else "تنزيل بضغطة (%.0f م.ب)".format(total / 1e6), filled = true) {
+            SmallButton(if (resume) "كمّل التنزيل (%.0f ميجا)".format(need!!.partial / 1e6) else "نزّل دلوقتي (%.0f ميجا)".format(total / 1e6), filled = true, desc = if (resume) "بيكمّل التنزيل من المكان اللي وقف عنده، وبعد ما يخلص التطبيق يشتغل عادي." else "بيبدأ تنزيل حجمه %.0f ميجا. اضغط عليه واستنى لحد ما يخلص.".format(total / 1e6)) {
                 BaseModelInstaller.download()
             }
             TextButton(onClick = onImport) { Text("استيراد حزمة النموذج") }
@@ -849,7 +851,7 @@ private fun F0MethodField(value: String, onSelect: (String) -> Unit) {
             "PM: لا يكاد يستهلك المعالج والذاكرة، مناسب للهواتف التي لا تشغّل FCPE؛ لكنه يخطئ في النغمة في الأماكن الصاخبة.\n" +
             "Harvest: خوارزمية تقليدية، مستقرة في الهدوء لكنها أبطأ من FCPE عدة مرات، والفرق يظهر أكثر في الملفات الطويلة.\n" +
             "RMVPE: الأدق وأفضل مقاومة للضوضاء، لكن حسابه نحو 5 أضعاف FCPE ويستهلك عند التحميل نحو 0.4–0.8 جيجابايت ذاكرة إضافية، لذلك يُنصح بالهواتف القوية." +
-            "النموذج حجمه 181 م.ب وغير مضمّن في التطبيق، ويُنزَّل مرة واحدة من ModelScope، ويمكن استكمال التنزيل إذا انقطع.")
+            "النموذج حجمه 181 ميجا، ومش جوه التطبيق، وبينزل مرة واحدة. لو النت قطع، بيكمل من مكانه.")
 }
 
 @Composable
@@ -859,7 +861,7 @@ private fun RmvpeRow() {
             val resume = st.partial > 0
             Caption(if (resume) "نُزِّل %.0f / %.0f م.ب".format(st.partial / 1e6, RmvpeInstaller.SIZE / 1e6) else st.reason, Modifier.weight(1f))
             // also while a lite APK's base models download: it needs only the graph template
-            SmallButton(if (resume) "متابعة التنزيل" else "تنزيل (181 م.ب)", filled = true, enabled = RmvpeInstaller.canInstall) { RmvpeInstaller.download() }
+            SmallButton(if (resume) "كمّل التنزيل" else "نزّله دلوقتي (181 ميجا)", filled = true, enabled = RmvpeInstaller.canInstall) { RmvpeInstaller.download() }
         }
         is RmvpeInstaller.State.Downloading -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LinearProgressIndicator(progress = { (st.done.toFloat() / st.total).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(3.dp))
@@ -1329,10 +1331,11 @@ private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> U
 }
 
 @Composable
-private fun SmallButton(text: String, filled: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+private fun SmallButton(text: String, filled: Boolean = false, enabled: Boolean = true, desc: String? = null, onClick: () -> Unit) {
     val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 0.dp)
-    if (filled) FilledTonalButton(onClick, Modifier.height(36.dp), enabled = enabled, contentPadding = pad) { Text(text) }
-    else OutlinedButton(onClick, Modifier.height(36.dp), enabled = enabled, contentPadding = pad) { Text(text) }
+    val m = if (desc == null) Modifier.height(36.dp) else Modifier.height(36.dp).semantics { contentDescription = desc }
+    if (filled) FilledTonalButton(onClick, m, enabled = enabled, contentPadding = pad) { Text(text) }
+    else OutlinedButton(onClick, m, enabled = enabled, contentPadding = pad) { Text(text) }
 }
 
 /** Drop-down that looks like a field: current choice and a chevron. */
@@ -1360,6 +1363,16 @@ private fun SelectField(text: String, items: List<Pair<String, String>>, modifie
             }
         }
     }
+}
+
+/** The helper app the virtual microphone needs. Its name never appears on screen: he cannot type a name he has never heard, so the button opens its store page instead. */
+private const val ASSISTANT_APP_ID = "moe.shizuku.privileged.api"
+
+/** Opens the store page for an app, falling back to the browser when no store app answers. */
+private fun openPlayStore(ctx: Context, id: String) {
+    val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + id))
+    val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + id))
+    if (runCatching { ctx.startActivity(market) }.isFailure) runCatching { ctx.startActivity(web) }
 }
 
 /** A line of small print that opens into an explanation. */
