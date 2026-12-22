@@ -47,10 +47,13 @@ object PresetCatalog {
             val arr = JSONObject(text).optJSONArray("voices") ?: return@runCatching
             presets = (0 until arr.length()).mapNotNull { i ->
                 val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                val pth = o.optString("pth_url").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val id = o.optString("id")
+                val pth = o.optString("pth_url")
+                if (id.isBlank() || pth.isBlank()) return@mapNotNull null
+                val name = o.optString("name").takeIf { it.isNotBlank() } ?: id
                 Preset(
-                    id = o.optString("id").ifBlank { return@mapNotNull null },
-                    name = o.optString("name").ifBlank { o.optString("id") },
+                    id = id,
+                    name = name,
                     note = o.optString("note"),
                     megabytes = o.optDouble("size_mb", 0.0),
                     pthUrl = pth,
