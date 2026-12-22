@@ -43,11 +43,11 @@ object RootBridge {
 
     val stateText: String
         get() = when (state) {
-            State.NONE -> "未检测到"
-            State.AVAILABLE -> "开始时请求授权"
-            State.CONNECTING -> "等待授权…"
-            State.DENIED -> "授权失败"
-            State.CONNECTED -> "已连接"
+            State.NONE -> "غير موجود"
+            State.AVAILABLE -> "سيطلب الصلاحية عند البدء"
+            State.CONNECTING -> "بانتظار الصلاحية…"
+            State.DENIED -> "فشل منح الصلاحية"
+            State.CONNECTED -> "متصل"
         }
 
     private val SU_DIRS = listOf("/system/bin", "/system/xbin", "/sbin", "/su/bin", "/system/sbin", "/vendor/bin", "/debug_ramdisk")
@@ -79,7 +79,7 @@ object RootBridge {
         stopProcess()
         val su = findSu() ?: run {
             state = State.NONE
-            error = "未找到 su"
+            error = "لم يتم العثور على su"
             return null
         }
         state = State.CONNECTING
@@ -120,7 +120,7 @@ object RootBridge {
             }
             val b = binder
             if (b == null || !b.pingBinder()) {
-                val exit = if (p.isAlive) "超时" else "退出码 ${p.exitValue()}"
+                val exit = if (p.isAlive) "انتهت المهلة" else "رمز الخروج ${p.exitValue()}"
                 Thread.sleep(100)  // let the reader collect the last lines
                 val out = output.toString().trim().lines().takeLast(3).joinToString(" / ")
                 error = if (out.isEmpty()) exit else "$exit：$out"

@@ -11,7 +11,7 @@ import java.util.zip.ZipFile
 
 /** HTTP downloads for the online model library: a .pth, an .index, or a .zip holding both. */
 object ModelDownloader {
-    class Cancelled : IOException("已取消")
+    class Cancelled : IOException("تم الإلغاء")
 
     /**
      * Opens [url] following redirects (CDNs chain several, across hosts); throws on non-200.
@@ -30,25 +30,25 @@ object ModelDownloader {
             }
             val code = conn.responseCode
             if (code in 300..399) {
-                val loc = conn.getHeaderField("Location") ?: throw IOException("HTTP $code 没有跳转地址")
+                val loc = conn.getHeaderField("Location") ?: throw IOException("HTTP $code بدون عنوان إعادة توجيه")
                 conn.disconnect()
                 target = URL(target, loc)
-                if (target.protocol != "https" && target.protocol != "http") throw IOException("不支持的地址: $target")
+                if (target.protocol != "https" && target.protocol != "http") throw IOException("عنوان غير مدعوم: $target")
                 return@repeat
             }
             if (code != 200 && !(from > 0 && code == 206)) {
                 conn.disconnect()
                 throw IOException(
                     when (code) {
-                        401, 403 -> "HTTP $code：没有访问权限"
-                        404 -> "HTTP 404：文件不存在"
+                        401, 403 -> "HTTP $code: لا صلاحية للوصول"
+                        404 -> "HTTP 404: الملف غير موجود"
                         else -> "HTTP $code"
                     }
                 )
             }
             return conn
         }
-        throw IOException("跳转次数过多")
+        throw IOException("إعادات توجيه كثيرة جدًا")
     }
 
     /**
@@ -79,7 +79,7 @@ object ModelDownloader {
                     }
                 }
             }
-            if (total > 0 && done != total) throw IOException("下载不完整（$done / $total 字节）")
+            if (total > 0 && done != total) throw IOException("التنزيل غير مكتمل ($done / $total بايت)")
             progress(fileName, done, total)
             return f
         } finally {
@@ -126,7 +126,7 @@ object ModelDownloader {
 
     /** Extracts the model (largest .pth, not a G_/D_ training checkpoint) and its index (prefers added_*). */
     fun extract(zip: File, dir: File, cancelled: () -> Boolean): Pair<File?, File?> {
-        val z = openZip(zip) ?: throw IOException("无法读取压缩包（只支持 .zip）")
+        val z = openZip(zip) ?: throw IOException("تعذّرت قراءة الحزمة (ندعم .zip فقط)")
         z.use {
             val entries = z.entries().toList().filter { !it.isDirectory && !it.name.contains("__MACOSX") }
             val pth = entries.filter { it.name.endsWith(".pth", true) && !ModelScope.isTrainingCheckpoint(it.name.substringAfterLast('/')) }

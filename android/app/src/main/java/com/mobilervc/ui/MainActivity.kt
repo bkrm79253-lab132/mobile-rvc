@@ -86,6 +86,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -129,7 +131,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         RvcController.init(this)
         ShellBridge.init()
-        setContent { AppTheme { Screen() } }
+        setContent {
+            // The app ships Arabic only: lay everything out right-to-left.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                AppTheme { Screen() }
+            }
+        }
         if (savedInstanceState == null) handleShare(intent)
     }
 
@@ -139,7 +146,7 @@ class MainActivity : ComponentActivity() {
         handleShare(intent)
     }
 
-    /** .pth / .index / audio opened ("用其他应用打开") or shared from QQ, WeChat, file managers... */
+    /** .pth / .index / audio opened ("فتح بتطبيق آخر") or shared from QQ, WeChat, file managers... */
     private fun handleShare(intent: Intent?) {
         intent ?: return
         val uris = mutableListOf<Uri>()
@@ -239,9 +246,9 @@ private fun Screen() {
                         if (need != null || BaseModelInstaller.busy) {
                             BaseModelDownload(need) { basePack.launch(arrayOf("application/zip", "*/*")) }
                         } else {
-                            Text("缺少基础模型", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Caption("用 tools/build_assets.sh 生成后重新打包 APK，或导入基础模型包 (.zip)。")
-                            SmallButton("导入基础模型包", filled = true) { basePack.launch(arrayOf("application/zip", "*/*")) }
+                            Text("النموذج الأساسي مفقود", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Caption("أنشئه بـ tools/build_assets.sh ثم أعد بناء التطبيق، أو استورد حزمة النموذج الأساسي (.zip).")
+                            SmallButton("استيراد حزمة النموذج الأساسي", filled = true) { basePack.launch(arrayOf("application/zip", "*/*")) }
                         }
                     }
                 }
@@ -285,19 +292,19 @@ private fun Screen() {
 
 /**
  * Messages can be long (an accelerator's refusal comes with its log): the text scrolls, can be
- * selected, and "复制" puts all of it on the clipboard so it can be sent on as text.
+ * selected, and "نسخ" puts all of it on the clipboard so it can be sent on as text.
  */
 @Composable
 private fun MessageDialog(msg: String, onClose: () -> Unit) {
     val ctx = LocalContext.current
     AlertDialog(
         onDismissRequest = onClose,
-        confirmButton = { TextButton(onClose) { Text("确定") } },
+        confirmButton = { TextButton(onClose) { Text("موافق") } },
         dismissButton = {
             if (msg.length > 120) TextButton({
                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 cm.setPrimaryClip(android.content.ClipData.newPlainText("rvc", msg))
-            }) { Text("复制") }
+            }) { Text("نسخ") }
         },
         text = {
             SelectionContainer {
@@ -315,7 +322,7 @@ private fun TopBar() {
     Surface(color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
             Row(Modifier.fillMaxWidth().height(48.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("rvc手机版", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("صوتي", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
                 Tag(f0Short(if (c.settings.tab == AppTab.CONVERT) c.settings.convF0Method else c.settings.f0Method))
                 Spacer(Modifier.weight(1f))
@@ -324,7 +331,7 @@ private fun TopBar() {
             TabBar()
             // whatever is in progress (asset install, import, model load, warm-up, benchmark)
             val install = c.installProgress
-            val busy = c.busy ?: install?.let { "正在安装基础模型（HuBERT / FCPE）…" }
+            val busy = c.busy ?: install?.let { "جارٍ تثبيت النموذج الأساسي (HuBERT / FCPE)…" }
             var shown by remember { mutableStateOf("") }
             if (busy != null) shown = busy
             AnimatedVisibility(busy != null) {
@@ -332,7 +339,7 @@ private fun TopBar() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(shown, Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, bottom = 6.dp), style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (c.downloading) TextButton(onClick = { c.cancelDownload() }) { Text("取消") }
+                        if (c.downloading) TextButton(onClick = { c.cancelDownload() }) { Text("إلغاء") }
                     }
                     if (install != null) LinearProgressIndicator(progress = { install }, modifier = Modifier.fillMaxWidth().height(3.dp))
                     else LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
@@ -353,17 +360,17 @@ private fun BottomBar() {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             if (c.running) StatusStrip()
-            val busy = c.busy ?: if (Converter.converting) "正在转换文件…" else null
+            val busy = c.busy ?: if (Converter.converting) "جارٍ تحويل الملف…" else null
             val shown = if (c.settings.tab == AppTab.VIRTUAL_MIC) AudioMode.VIRTUAL_MIC else AudioMode.LOCAL
             if (c.running && c.runningMode != shown) {
-                Caption("正在以「${modeName(c.runningMode)}」运行，停止后再开始才会换成「${modeName(shown)}」。")
+                Caption("يعمل الآن بوضع «${modeName(c.runningMode)}». أوقفه ثم ابدأ من جديد للتحويل إلى «${modeName(shown)}».")
             }
             if (c.running) {
                 FilledTonalButton(
                     onClick = { VoiceService.stop(ctx) }, modifier = Modifier.fillMaxWidth().height(46.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
-                ) { Text("停止音频转换", fontWeight = FontWeight.SemiBold) }
+                ) { Text("إيقاف التحويل", fontWeight = FontWeight.SemiBold) }
             } else {
                 Button(
                     onClick = { VoiceService.start(ctx) }, modifier = Modifier.fillMaxWidth().height(46.dp),
@@ -374,7 +381,7 @@ private fun BottomBar() {
                         Spacer(Modifier.width(8.dp))
                         Text(busy, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     } else {
-                        Text("开始音频转换", fontWeight = FontWeight.SemiBold)
+                        Text("بدء التحويل", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -382,7 +389,7 @@ private fun BottomBar() {
     }
 }
 
-private fun modeName(m: AudioMode) = if (m == AudioMode.VIRTUAL_MIC) "虚拟麦克风" else "本地监听"
+private fun modeName(m: AudioMode) = if (m == AudioMode.VIRTUAL_MIC) "ميكروفون افتراضي" else "استماع محلي"
 
 /** Live status above the stop button: one line, tap for the details. */
 @Composable
@@ -406,55 +413,55 @@ private fun StatusStrip() {
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 if (st == null) {
-                    Text("正在启动…", style = MaterialTheme.typography.bodyMedium)
+                    Text("جارٍ التشغيل…", style = MaterialTheme.typography.bodyMedium)
                 } else if (!active) {
-                    Text("待命：其他应用开始录音时自动变声", style = MaterialTheme.typography.bodyMedium)
+                    Text("جاهز: يتغيّر الصوت تلقائيًا عندما يبدأ تطبيق آخر التسجيل", style = MaterialTheme.typography.bodyMedium)
                 } else {
                     val block = st.optDouble("block_ms")
                     val avg = st.optDouble("infer_avg_ms")
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text("延迟 ", style = small, color = dim)
+                        Text("التأخير ", style = small, color = dim)
                         Text("%.0f ms".format(st.optDouble("latency_ms")), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("　推理 %.0f / %.0f ms · 实时率 %.2f".format(avg, block, if (block > 0) avg / block else 0.0),
+                        Text(" الاستنتاج %.0f / %.0f م.ث · معدل الزمن الحقيقي %.2f".format(avg, block, if (block > 0) avg / block else 0.0),
                             style = small, color = dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (virtual && c.captureMode != 0) {
-                    Text(if (c.captureMode == 1) "正在变声（语音消息模式）" else "正在变声（通话模式）", style = small, color = MaterialTheme.colorScheme.primary)
+                    Text(if (c.captureMode == 1) "جارٍ تغيير الصوت (وضع الرسائل الصوتية)" else "جارٍ تغيير الصوت (وضع المكالمات)", style = small, color = MaterialTheme.colorScheme.primary)
                 }
             }
             Chevron(!details)  // the details open upwards
         }
-        st?.optString("error")?.takeIf { it.isNotEmpty() }?.let { Text("错误：$it", style = small, color = MaterialTheme.colorScheme.error) }
+        st?.optString("error")?.takeIf { it.isNotEmpty() }?.let { Text("خطأ: $it", style = small, color = MaterialTheme.colorScheme.error) }
         // a recording that converts nothing: say so instead of showing a healthy-looking delay
         if (st != null && active && st.optBoolean("capture_expected")) {
             val shell = st.optJSONObject("shell")
             val warn = when {
-                st.optDouble("input_age_ms", -1.0) > 1500 -> "没有收到麦克风数据，正在重新连接采集…"
+                st.optDouble("input_age_ms", -1.0) > 1500 -> "لا تصل بيانات من الميكروفون، جارٍ إعادة الاتصال بالالتقاط…"
                 st.optDouble("input_zero_ms", 0.0) > 1500 || shell?.optBoolean("app_silenced") == true && c.captureMode == 1 ||
                     shell?.optBoolean("shell_silenced") == true && c.captureMode == 2 ->
-                    "采集到的是纯静音：麦克风被系统静音，或被别的应用占用"
-                shell?.optBoolean("victim_silenced") == true -> "对方应用的录音被系统静音了（它不在前台，或麦克风被别的应用占用）"
+                    "الصوت الملتقط صامت تمامًا: الميكروفون مكتوم من النظام أو مشغول بتطبيق آخر"
+                shell?.optBoolean("victim_silenced") == true -> "تم كتم تسجيل التطبيق الآخر من النظام (ليس في المقدمة، أو الميكروفون مشغول بتطبيق آخر)"
                 else -> null
             }
             if (warn != null) Text(warn, Modifier.padding(start = 16.dp), style = small, color = MaterialTheme.colorScheme.error)
         }
         AnimatedVisibility(details && st != null) {
             Column(Modifier.padding(start = 16.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text("算法延迟 %.0f ms".format(st?.optJSONObject("engine")?.optDouble("latency_ms") ?: 0.0), style = small)
+                Text("تأخير الخوارزمية %.0f م.ث".format(st?.optJSONObject("engine")?.optDouble("latency_ms") ?: 0.0), style = small)
                 st?.optJSONObject("stages")?.let {
                     val f0name = f0Short(st?.optJSONObject("engine")?.optString("f0_method") ?: c.settings.f0Method)
-                    Text("HuBERT %.0f · %s %.0f · 索引 %.0f · 编码 %.0f · 流 %.0f · 声码器 %.0f ms".format(
+                    Text("HuBERT %.0f · %s %.0f · الفهرس %.0f · الترميز %.0f · التدفق %.0f · المُصوّت %.0f م.ث".format(
                         it.optDouble("hubert"), f0name, it.optDouble("f0"), it.optDouble("index"), it.optDouble("enc"), it.optDouble("flow"), it.optDouble("dec")),
                         style = small, color = dim)
                 }
-                Text("后端 ${backendSummary(st?.optJSONObject("engine")?.optJSONObject("backends"))}", style = small, color = dim)
-                Text("超时块 ${st?.optLong("late_blocks")} · 欠载 ${st?.optLong("out_underruns")} · 丢弃 ${st?.optLong("dropped_samples")} 采样", style = small, color = dim)
+                Text("الواجهة الخلفية ${backendSummary(st?.optJSONObject("engine")?.optJSONObject("backends"))}", style = small, color = dim)
+                Text("مقاطع متأخرة ${st?.optLong("late_blocks")} · نقص بيانات ${st?.optLong("out_underruns")} · مهمَل ${st?.optLong("dropped_samples")} عينة", style = small, color = dim)
                 val reopens = (st?.optLong("input_reopens") ?: 0) + (st?.optLong("output_reopens") ?: 0)
-                Text("输入电平 %.0f dB".format(st?.optDouble("input_level_db", -120.0) ?: -120.0) +
-                    if (reopens > 0) " · 音频流重连 $reopens 次" else "", style = small, color = dim)
+                Text("مستوى الإدخال %.0f د.ب".format(st?.optDouble("input_level_db", -120.0) ?: -120.0) +
+                    if (reopens > 0) " · إعادة اتصال الصوت $reopens مرة" else "", style = small, color = dim)
                 st?.optJSONObject("shell")?.let { sh ->
-                    Text("注入：采集 ${sh.optLong("captured")} / 注入 ${sh.optLong("injected")} 采样${sh.optString("error").let { e -> if (e.isNotEmpty()) " · $e" else "" }}",
+                    Text("الحقن: التقاط ${sh.optLong("captured")} / حقن ${sh.optLong("injected")} عينة${sh.optString("error").let { e -> if (e.isNotEmpty()) " · $e" else "" }}",
                         style = small, color = dim)
                 }
             }
@@ -462,9 +469,9 @@ private fun StatusStrip() {
     }
 }
 
-/** {"hubert":"cpu","dec":"native_fp16",...} -> "HuBERT cpu · 声码器 native_fp16" */
+/** {"hubert":"cpu","dec":"native_fp16",...} -> "HuBERT cpu · المُصوّت native_fp16" */
 private fun backendSummary(be: org.json.JSONObject?): String =
-    if (be == null) "-" else "HuBERT ${be.optString("hubert", "-")} · 声码器 ${be.optString("dec", "-")}"
+    if (be == null) "-" else "HuBERT ${be.optString("hubert", "-")} · المُصوّت ${be.optString("dec", "-")}"
 
 // ---------------------------------------------------------------------------- sections
 @Composable
@@ -477,22 +484,22 @@ private fun ModelSection(onImport: () -> Unit) {
         val m = c.models.firstOrNull { it.id == c.settings.modelId }
         if (uri != null && m != null) c.attachIndex(m, uri)
     }
-    Section("model", "模型", summary = current?.name ?: "未选择") {
+    Section("model", "الصوت", summary = current?.name ?: "لم يُختر") {
         SelectField(
-            text = current?.let { "${it.name}（${it.version}，${it.sampleRate / 1000}k${if (it.hasIndex) "，含索引" else ""}）" } ?: "未选择模型",
-            items = models.map { it.id to "${it.name}（${it.version}，${it.sampleRate / 1000}k${if (it.hasIndex) "，含索引" else ""}）" },
-            placeholder = "还没有模型，请先导入 .pth",
+            text = current?.let { "${it.name}（${it.version}，${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""}）" } ?: "لم يُختر صوت",
+            items = models.map { it.id to "${it.name}（${it.version}，${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""}）" },
+            placeholder = "لا يوجد صوت بعد، استورد ملف .pth أولًا",
         ) { id -> c.update { st -> st.copy(modelId = id) } }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val idle = c.busy == null && !Converter.converting
-            SmallButton("导入 .pth", filled = true, enabled = c.assetsReady && idle, onClick = onImport)
-            SmallButton(if (current?.hasIndex == true) "更换 .index" else "添加 .index", enabled = current != null && idle) {
+            SmallButton("استيراد .pth", filled = true, enabled = c.assetsReady && idle, onClick = onImport)
+            SmallButton(if (current?.hasIndex == true) "تغيير .index" else "إضافة .index", enabled = current != null && idle) {
                 indexPicker.launch(arrayOf("*/*"))
             }
             Spacer(Modifier.weight(1f))
             if (current != null) {
                 TextButton(onClick = { c.deleteModel(current) }, enabled = !c.running && !Converter.converting,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("删除") }
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("حذف") }
             }
         }
     }
@@ -502,16 +509,16 @@ private fun ModelSection(onImport: () -> Unit) {
 private fun VoiceSection() {
     val c = RvcController
     val s = c.settings
-    Section("voice", "变声参数", summary = "音调 %+.0f · 索引 %.2f".format(s.pitch, s.indexRate)) {
-        ParamSlider("音调", s.pitch, -16f..16f, 31, "%+.0f".format(s.pitch)) { v -> c.update { it.copy(pitch = v) } }
-        ParamSlider("性别因子", s.formant, -2f..2f, 79, "%+.2f".format(s.formant)) { v -> c.update { it.copy(formant = v) } }
+    Section("voice", "إعدادات تغيير الصوت", summary = "النغمة %+.0f · الفهرس %.2f".format(s.pitch, s.indexRate)) {
+        ParamSlider("النغمة", s.pitch, -16f..16f, 31, "%+.0f".format(s.pitch)) { v -> c.update { it.copy(pitch = v) } }
+        ParamSlider("معامل الجنس", s.formant, -2f..2f, 79, "%+.2f".format(s.formant)) { v -> c.update { it.copy(formant = v) } }
         ParamSlider("Index Rate", s.indexRate, 0f..1f, 99, "%.2f".format(s.indexRate)) { v -> c.update { it.copy(indexRate = v) } }
-        ParamSlider("响度因子", s.rmsMixRate, 0f..1f, 99, "%.2f".format(s.rmsMixRate)) { v -> c.update { it.copy(rmsMixRate = v) } }
-        ParamSlider("响应阈值", s.threshold, -60f..0f, 59, if (s.threshold <= -60f) "关" else "%.0f dB".format(s.threshold)) { v -> c.update { it.copy(threshold = v) } }
+        ParamSlider("معامل الجهارة", s.rmsMixRate, 0f..1f, 99, "%.2f".format(s.rmsMixRate)) { v -> c.update { it.copy(rmsMixRate = v) } }
+        ParamSlider("حد الاستجابة", s.threshold, -60f..0f, 59, if (s.threshold <= -60f) "إيقاف" else "%.0f dB".format(s.threshold)) { v -> c.update { it.copy(threshold = v) } }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Label("降噪")
-            FilterChip(s.inputNoiseReduce, { c.update { it.copy(inputNoiseReduce = !it.inputNoiseReduce) } }, label = { Text("输入") })
-            FilterChip(s.outputNoiseReduce, { c.update { it.copy(outputNoiseReduce = !it.outputNoiseReduce) } }, label = { Text("输出") })
+            Label("إزالة الضوضاء")
+            FilterChip(s.inputNoiseReduce, { c.update { it.copy(inputNoiseReduce = !it.inputNoiseReduce) } }, label = { Text("الإدخال") })
+            FilterChip(s.outputNoiseReduce, { c.update { it.copy(outputNoiseReduce = !it.outputNoiseReduce) } }, label = { Text("الإخراج") })
         }
     }
 }
@@ -528,31 +535,31 @@ private fun PerformanceSection() {
         Backend.NNAPI -> "NnapiExecutionProvider" in providers
         Backend.QNN_HTP, Backend.QNN_GPU -> "QNNExecutionProvider" in providers
     }
-    Section("perf", "延迟与性能", summary = "采样 %.2f s · %s · %s + %s".format(s.blockTime, f0Short(s.f0Method),
+    Section("perf", "التأخير والأداء", summary = "المقطع %.2f ث · %s · %s + %s".format(s.blockTime, f0Short(s.f0Method),
         Backend.of(s.hubertBackend).short, Backend.of(s.decBackend).short),
         defaultOpen = false) {
-        Caption("这一组在重新开始后生效。采样长度越小延迟越低，但必须大于每块的推理时间。")
+        Caption("هذه المجموعة تعمل بعد إعادة البدء. كلما صغر طول المقطع قلّ التأخير، لكن يجب أن يزيد على زمن استنتاج المقطع الواحد.")
         F0MethodField(s.f0Method) { id -> c.update { it.copy(f0Method = id) } }
-        ParamSlider("采样长度", s.blockTime, 0.1f..1.0f, 89, "%.2f s".format(s.blockTime)) { v -> c.update { it.copy(blockTime = (v * 100).roundToInt() / 100f) } }
-        ParamSlider("淡入淡出", s.crossfadeTime, 0.01f..0.15f, 13, "%.2f s".format(s.crossfadeTime)) { v -> c.update { it.copy(crossfadeTime = (v * 100).roundToInt() / 100f) } }
-        ParamSlider("额外推理", s.extraTime, 0.05f..3.0f, 58, "%.2f s".format(s.extraTime)) { v -> c.update { it.copy(extraTime = (v * 100).roundToInt() / 100f) } }
+        ParamSlider("طول المقطع", s.blockTime, 0.1f..1.0f, 89, "%.2f s".format(s.blockTime)) { v -> c.update { it.copy(blockTime = (v * 100).roundToInt() / 100f) } }
+        ParamSlider("تلاشي الدخول والخروج", s.crossfadeTime, 0.01f..0.15f, 13, "%.2f s".format(s.crossfadeTime)) { v -> c.update { it.copy(crossfadeTime = (v * 100).roundToInt() / 100f) } }
+        ParamSlider("استنتاج إضافي", s.extraTime, 0.05f..3.0f, 58, "%.2f s".format(s.extraTime)) { v -> c.update { it.copy(extraTime = (v * 100).roundToInt() / 100f) } }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Label("HuBERT")
             SelectField(Backend.of(s.hubertBackend).label, Backend.entries.filter { it != Backend.NATIVE && avail(it) }.map { it.id to it.label },
                 Modifier.weight(1f)) { id -> c.update { it.copy(hubertBackend = id) } }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Label("声码器")
+            Label("المُصوّت")
             SelectField(Backend.of(s.decBackend).label, Backend.entries.filter { avail(it) }.map { it.id to it.label },
                 Modifier.weight(1f)) { id -> c.update { it.copy(decBackend = id) } }
         }
         val auto = Settings.autoThreads(c.device?.optJSONArray("big_cores")?.length() ?: 0)
-        ParamSlider("CPU 线程", s.threads.toFloat(), 0f..8f, 7, if (s.threads == 0) "自动 $auto" else "${s.threads}") { v -> c.update { it.copy(threads = v.roundToInt()) } }
-        SwitchRow("FP16 半精度", "原生 NEON / GPU / NPU", s.fp16) { v -> c.update { it.copy(fp16 = v) } }
-        SwitchRow("NSF 相位跨块连续", "实验功能", s.phaseLock) { v -> c.update { it.copy(phaseLock = v) } }
+        ParamSlider("مسارات CPU", s.threads.toFloat(), 0f..8f, 7, if (s.threads == 0) "تلقائي $auto" else "${s.threads}") { v -> c.update { it.copy(threads = v.roundToInt()) } }
+        SwitchRow("FP16 نصف دقة", "أصلي NEON / GPU / NPU", s.fp16) { v -> c.update { it.copy(fp16 = v) } }
+        SwitchRow("استمرارية طور NSF بين المقاطع", "ميزة تجريبية", s.phaseLock) { v -> c.update { it.copy(phaseLock = v) } }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallButton("性能测试", enabled = !c.running && c.busy == null && !Converter.converting && s.modelId.isNotEmpty()) { c.bench() }
-            if (c.benchResult == null) Caption("测出每块的推理耗时")
+            SmallButton("اختبار الأداء", enabled = !c.running && c.busy == null && !Converter.converting && s.modelId.isNotEmpty()) { c.bench() }
+            if (c.benchResult == null) Caption("قياس زمن استنتاج كل مقطع")
         }
         c.benchResult?.let {
             Text(it, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(10.dp),
@@ -565,10 +572,10 @@ private fun PerformanceSection() {
 private fun LocalAudioSection() {
     val c = RvcController
     val s = c.settings
-    Section("audio", "本地监听", summary = "增益 %.1f×".format(s.outputGain) + if (s.passthrough) " · 输入监听" else "") {
-        Caption("麦克风 → 变声 → 耳机。戴上耳机后点「开始音频转换」，避免啸叫。")
-        ParamSlider("输出增益", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
-        Segmented(listOf("输出变声", "输入监听"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
+    Section("audio", "استماع محلي", summary = "التضخيم %.1f×".format(s.outputGain) + if (s.passthrough) " · مراقبة الإدخال" else "") {
+        Caption("الميكروفون ← تغيير الصوت ← السماعة. البس السماعة ثم اضغط «بدء التحويل» لتجنّب الصفير.")
+        ParamSlider("تضخيم الإخراج", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
+        Segmented(listOf("تغيير الصوت في الإخراج", "مراقبة الإدخال"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
     }
 }
 
@@ -581,43 +588,43 @@ private fun VirtualMicSection() {
     // rooted devices need no Shizuku: the service then runs as root through su
     val root = RootBridge.available
     val shizukuOk = ShellBridge.shizukuUsable
-    Section("vmic", "虚拟麦克风", summary = ShellBridge.stateText + if (s.monitor) " · 本地监听" else "") {
+    Section("vmic", "ميكروفون افتراضي", summary = ShellBridge.stateText + if (s.monitor) " · استماع محلي" else "") {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
             Label("Shizuku")
-            Text(ShellBridge.shizukuText + if (root && !shizukuOk) " · 有 Root 时不需要" else "", Modifier.weight(1f),
+            Text(ShellBridge.shizukuText + if (root && !shizukuOk) " · لا يلزم مع وجود Root" else "", Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
                 color = when {
                     shizukuOk -> cs.onSurface
                     root -> cs.onSurfaceVariant
                     else -> cs.error
                 })
-            if (ShizukuBridge.state == ShizukuBridge.State.NO_PERMISSION) SmallButton("授权", filled = !root) { ShizukuBridge.requestPermission() }
+            if (ShizukuBridge.state == ShizukuBridge.State.NO_PERMISSION) SmallButton("منح الصلاحية", filled = !root) { ShizukuBridge.requestPermission() }
         }
         if (root) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
             Label("Root")
             val st = RootBridge.state
-            Text(if (st == RootBridge.State.AVAILABLE && shizukuOk) "可用（优先使用 Shizuku）" else RootBridge.stateText, Modifier.weight(1f),
+            Text(if (st == RootBridge.State.AVAILABLE && shizukuOk) "متاح (يُفضَّل Shizuku)" else RootBridge.stateText, Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium, color = if (st == RootBridge.State.DENIED) cs.error else cs.onSurface)
             if (!shizukuOk && (st == RootBridge.State.AVAILABLE || st == RootBridge.State.DENIED)) {
-                SmallButton(if (st == RootBridge.State.DENIED) "重试" else "授权", filled = true, enabled = !c.running) {
+                SmallButton(if (st == RootBridge.State.DENIED) "إعادة المحاولة" else "منح الصلاحية", filled = true, enabled = !c.running) {
                     thread(name = "rvc-root") { ShellBridge.connectRoot(ctx) }
                 }
             }
         }
-        if (root && RootBridge.state == RootBridge.State.DENIED) RootBridge.error?.let { Caption("Root 启动失败：$it") }
-        SwitchRow("同时本地监听", "自己也能听到变声", s.monitor) { v -> c.update { it.copy(monitor = v) } }
-        SwitchRow("防静音底噪", "没说话时不给对方纯静音，避免录音被判为无声而中断", s.comfortNoise) { v -> c.update { it.copy(comfortNoise = v) } }
+        if (root && RootBridge.state == RootBridge.State.DENIED) RootBridge.error?.let { Caption("فشل تشغيل Root: $it") }
+        SwitchRow("استماع محلي في نفس الوقت", "تسمع صوتك المتغيّر أيضًا", s.monitor) { v -> c.update { it.copy(monitor = v) } }
+        SwitchRow("ضجيج خفيف يمنع الصمت", "عندما لا تتكلم لا يُرسَل صمت تام، حتى لا يُحسب التسجيل بلا صوت فيتوقف", s.comfortNoise) { v -> c.update { it.copy(comfortNoise = v) } }
         if (s.comfortNoise) {
-            ParamSlider("底噪电平", s.comfortNoiseDb, -80f..-40f, 39, "%.0f dB".format(s.comfortNoiseDb)) { v -> c.update { it.copy(comfortNoiseDb = v) } }
+            ParamSlider("مستوى الضجيج الخفيف", s.comfortNoiseDb, -80f..-40f, 39, "%.0f dB".format(s.comfortNoiseDb)) { v -> c.update { it.copy(comfortNoiseDb = v) } }
         }
-        Explain("虚拟麦克风说明",
-            "微信、QQ 等应用录音时会自动收到变声后的声音；平时不占用麦克风。每次录音开头约 0.4–0.6 秒没有人声（不会漏出本音），采样长度越小这段越短。\n" +
-                "开了降噪或响应阈值时，不说话的那段输出是纯静音，有些应用会据此认定麦克风异常并立刻结束录音；" +
-                "防静音底噪会在整段录音里垫上一层和安静房间差不多的底噪（默认 −60 dB，仍被中断就调大），重新开始后生效。\n" +
-                "需要 Shizuku 或 Root 二选一。已 root 的手机不用装 Shizuku：开始时会请求 Root 授权（KernelSU / APatch 要先在管理器里给本应用授予 Root）；Shizuku 已授权时优先用 Shizuku。\n" +
-                "首次使用会通过 Shizuku / Root 开启「RVC 虚拟麦克风」无障碍服务，只用来让变声采集和语音消息同时进行，不读取屏幕内容。")
-        ParamSlider("输出增益", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
-        Segmented(listOf("输出变声", "输入监听"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
+        Explain("شرح الميكروفون الافتراضي",
+            "عندما يسجّل تطبيق مثل واتساب أو تيليجرام يصله الصوت المتغيّر تلقائيًا، وفي بقية الوقت لا يُشغل الميكروفون. في أول كل تسجيل نحو 0.4–0.6 ثانية بلا صوت بشري (لن يظهر صوتك الحقيقي)، وكلما صغر طول المقطع قصرت هذه الفترة.\n" +
+                "عند تشغيل إزالة الضوضاء أو حد الاستجابة يكون الخرج صامتًا تمامًا أثناء عدم الكلام، وبعض التطبيقات تعتبر ذلك عطلًا في الميكروفون فتُنهي التسجيل فورًا؛" +
+                "خيار الضجيج الخفيف يضيف طبقة ضجيج مثل غرفة هادئة على طول التسجيل (الافتراضي −60 د.ب، ارفعه إن استمر الانقطاع)، ويعمل بعد إعادة البدء.\n" +
+                "يلزم Shizuku أو Root، أحدهما. الهاتف المُروَّت لا يحتاج Shizuku: سيطلب صلاحية Root عند البدء (في KernelSU / APatch امنح التطبيق Root من المدير أولًا)، وإن كان Shizuku مصرَّحًا فسيُستخدم أولًا.\n" +
+                "أول استخدام يشغّل خدمة الوصول «ميكروفون RVC الافتراضي» عبر Shizuku / Root، وتُستخدم فقط ليعمل التقاط الصوت المتغيّر مع الرسائل الصوتية في نفس الوقت، ولا تقرأ محتوى الشاشة.")
+        ParamSlider("تضخيم الإخراج", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
+        Segmented(listOf("تغيير الصوت في الإخراج", "مراقبة الإدخال"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
     }
 }
 
@@ -630,7 +637,7 @@ private fun VirtualMicSection() {
 private fun TabBar() {
     val c = RvcController
     val cs = MaterialTheme.colorScheme
-    val tabs = listOf(AppTab.LOCAL to "本地监听", AppTab.VIRTUAL_MIC to "虚拟麦克风", AppTab.CONVERT to "文件转换")
+    val tabs = listOf(AppTab.LOCAL to "استماع محلي", AppTab.VIRTUAL_MIC to "ميكروفون افتراضي", AppTab.CONVERT to "تحويل ملف")
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).clip(RoundedCornerShape(14.dp))
             .background(cs.surfaceContainerHighest).padding(4.dp),
@@ -668,17 +675,17 @@ private fun TabBar() {
 /** The lite APKs' one-click download of HuBERT and FCPE (the card goes away once they are built). */
 @Composable
 private fun BaseModelDownload(need: BaseModelInstaller.Need?, onImport: () -> Unit) {
-    Text("下载基础模型", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+    Text("تنزيل النموذج الأساسي", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
     val total = need?.total ?: 0L
-    Caption("精简版不含基础模型（${need?.labels?.joinToString(" 和 ") ?: "HuBERT 和 FCPE"}，共 %.0f MB）。".format(total / 1e6) +
-        "点一下就会从魔搭社区下载（国内可直接下载，中断后可以接着下），装好后和完整版用起来完全一样。")
+    Caption("النسخة المختصرة لا تحتوي النموذج الأساسي (${need?.labels?.joinToString(" و ") ?: "HuBERT و FCPE"}، الإجمالي %.0f م.ب).".format(total / 1e6) +
+        "بضغطة واحدة تُنزَّل من ModelScope، ويمكن استكمالها إذا انقطعت، وبعد التثبيت تعمل تمامًا مثل النسخة الكاملة.")
     if (!BaseModelInstaller.running) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val resume = (need?.partial ?: 0L) > 0
-            SmallButton(if (resume) "继续下载（已下 %.0f MB）".format(need!!.partial / 1e6) else "一键下载（%.0f MB）".format(total / 1e6), filled = true) {
+            SmallButton(if (resume) "متابعة التنزيل (نُزِّل %.0f م.ب)".format(need!!.partial / 1e6) else "تنزيل بضغطة (%.0f م.ب)".format(total / 1e6), filled = true) {
                 BaseModelInstaller.download()
             }
-            TextButton(onClick = onImport) { Text("导入模型包") }
+            TextButton(onClick = onImport) { Text("استيراد حزمة النموذج") }
         }
         return
     }
@@ -689,30 +696,30 @@ private fun BaseModelDownload(need: BaseModelInstaller.Need?, onImport: () -> Un
                 is BaseModelInstaller.Item.Downloading -> {
                     LinearProgressIndicator(progress = { if (item.total > 0) (item.done.toFloat() / item.total).coerceIn(0f, 1f) else 0f },
                         modifier = Modifier.fillMaxWidth().height(3.dp))
-                    Caption(if (item.source.isEmpty()) "$label：连接中…"
-                        else "%s：从%s下载  %.0f / %.0f MB".format(label, item.source, item.done / 1e6, item.total / 1e6))
+                    Caption(if (item.source.isEmpty()) "$label: جارٍ الاتصال…"
+                        else "%s: تنزيل من %s  %.0f / %.0f م.ب".format(label, item.source, item.done / 1e6, item.total / 1e6))
                 }
                 BaseModelInstaller.Item.Building -> {
                     LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
-                    Caption("$label：校验并安装…")
+                    Caption("$label: التحقق والتثبيت…")
                 }
-                BaseModelInstaller.Item.Done -> Caption("$label：已完成")
+                BaseModelInstaller.Item.Done -> Caption("$label: تم")
                 is BaseModelInstaller.Item.Failed -> Caption(item.reason)
             }
         }
     }
     Row {
         Spacer(Modifier.weight(1f))
-        TextButton(onClick = { BaseModelInstaller.cancel() }) { Text("暂停") }
+        TextButton(onClick = { BaseModelInstaller.cancel() }) { Text("إيقاف مؤقت") }
     }
 }
 
 // ---------------------------------------------------------------------------- pitch method
 private fun f0Methods() = listOf(
-    "fcpe" to "FCPE（默认，快且准）",
-    "pm" to "PM（最省电，怕噪音）",
-    "harvest" to "Harvest（较慢）",
-    "rmvpe" to if (RmvpeInstaller.ready) "RMVPE（最准）" else "RMVPE（最准，需下载）",
+    "fcpe" to "FCPE (الافتراضي، سريع ودقيق)",
+    "pm" to "PM (الأقل استهلاكًا للبطارية، يتأثر بالضوضاء)",
+    "harvest" to "Harvest (أبطأ)",
+    "rmvpe" to if (RmvpeInstaller.ready) "RMVPE (الأدق)" else "RMVPE (الأدق، يحتاج تنزيلًا)",
 )
 
 private fun f0Short(id: String) = when (id) {
@@ -726,17 +733,17 @@ private fun f0Short(id: String) = when (id) {
 @Composable
 private fun F0MethodField(value: String, onSelect: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Label("音高算法")
+        Label("خوارزمية النغمة")
         val methods = f0Methods()
         SelectField(methods.firstOrNull { it.first == value }?.second ?: value, methods, Modifier.weight(1f), onSelect = onSelect)
     }
     if (value == "rmvpe" || RmvpeInstaller.busy) RmvpeRow()
-    Explain("音高算法说明",
-        "FCPE：默认，又快又准。\n" +
-            "PM：几乎不占 CPU 和内存，适合跑不动 FCPE 的手机；环境嘈杂时音高容易跳错。\n" +
-            "Harvest：传统算法，安静环境下稳定，但比 FCPE 慢好几倍，转换长文件时更明显。\n" +
-            "RMVPE：最准、抗噪最好，但计算量约为 FCPE 的 5 倍，加载时多占约 0.4–0.8 GB 内存，建议高端手机使用。" +
-            "模型 181 MB 不在安装包里，需要在线下载一次（来自魔搭社区，国内可直接下载，中断后可接着下）。")
+    Explain("شرح خوارزمية النغمة",
+        "FCPE: الافتراضي، سريع ودقيق.\n" +
+            "PM: لا يكاد يستهلك المعالج والذاكرة، مناسب للهواتف التي لا تشغّل FCPE؛ لكنه يخطئ في النغمة في الأماكن الصاخبة.\n" +
+            "Harvest: خوارزمية تقليدية، مستقرة في الهدوء لكنها أبطأ من FCPE عدة مرات، والفرق يظهر أكثر في الملفات الطويلة.\n" +
+            "RMVPE: الأدق وأفضل مقاومة للضوضاء، لكن حسابه نحو 5 أضعاف FCPE ويستهلك عند التحميل نحو 0.4–0.8 جيجابايت ذاكرة إضافية، لذلك يُنصح بالهواتف القوية." +
+            "النموذج حجمه 181 م.ب وغير مضمّن في التطبيق، ويُنزَّل مرة واحدة من ModelScope، ويمكن استكمال التنزيل إذا انقطع.")
 }
 
 @Composable
@@ -744,25 +751,25 @@ private fun RmvpeRow() {
     when (val st = RmvpeInstaller.state) {
         is RmvpeInstaller.State.Absent -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val resume = st.partial > 0
-            Caption(if (resume) "已下载 %.0f / %.0f MB".format(st.partial / 1e6, RmvpeInstaller.SIZE / 1e6) else st.reason, Modifier.weight(1f))
+            Caption(if (resume) "نُزِّل %.0f / %.0f م.ب".format(st.partial / 1e6, RmvpeInstaller.SIZE / 1e6) else st.reason, Modifier.weight(1f))
             // also while a lite APK's base models download: it needs only the graph template
-            SmallButton(if (resume) "继续下载" else "下载（181 MB）", filled = true, enabled = RmvpeInstaller.canInstall) { RmvpeInstaller.download() }
+            SmallButton(if (resume) "متابعة التنزيل" else "تنزيل (181 م.ب)", filled = true, enabled = RmvpeInstaller.canInstall) { RmvpeInstaller.download() }
         }
         is RmvpeInstaller.State.Downloading -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LinearProgressIndicator(progress = { (st.done.toFloat() / st.total).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Caption("从%s下载 RMVPE  %.0f / %.0f MB".format(st.source, st.done / 1e6, st.total / 1e6), Modifier.weight(1f))
-                TextButton(onClick = { RmvpeInstaller.cancel() }) { Text("暂停") }
+                Caption("تنزيل RMVPE من %s  %.0f / %.0f م.ب".format(st.source, st.done / 1e6, st.total / 1e6), Modifier.weight(1f))
+                TextButton(onClick = { RmvpeInstaller.cancel() }) { Text("إيقاف مؤقت") }
             }
         }
         RmvpeInstaller.State.Verifying, RmvpeInstaller.State.Installing -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
-            Caption(if (st == RmvpeInstaller.State.Verifying) "校验文件…" else "安装 RMVPE…")
+            Caption(if (st == RmvpeInstaller.State.Verifying) "التحقق من الملف…" else "تثبيت RMVPE…")
         }
         RmvpeInstaller.State.Ready -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Caption("RMVPE 已下载（181 MB）", Modifier.weight(1f))
+            Caption("تم تنزيل RMVPE (181 م.ب)", Modifier.weight(1f))
             TextButton(onClick = { RmvpeInstaller.delete() }, enabled = !RvcController.running && !Converter.converting,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("删除") }
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("حذف") }
         }
     }
 }
@@ -773,29 +780,29 @@ private fun ConvertInputSection() {
     val conv = Converter
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { conv.pick(it) } }
     val input = conv.input
-    Section("cin", "音频文件", summary = input?.name ?: "未选择") {
+    Section("cin", "ملف صوت", summary = input?.name ?: "لم يُختر") {
         if (input != null) {
             Text(input.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Caption("${Converter.clock(input.durationS)} · ${input.info}")
             PlayProgress(input.file)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SmallButton(if (AudioPreview.playing == input.file) "停止试听" else "试听原音") { AudioPreview.toggle(input.file) }
-                SmallButton("换一个文件", enabled = !conv.staging && !conv.converting) { pick.launch(arrayOf("audio/*", "video/*", "application/ogg")) }
+                SmallButton(if (AudioPreview.playing == input.file) "إيقاف الاستماع" else "سماع الأصل") { AudioPreview.toggle(input.file) }
+                SmallButton("اختيار ملف آخر", enabled = !conv.staging && !conv.converting) { pick.launch(arrayOf("audio/*", "video/*", "application/ogg")) }
             }
         } else {
-            Caption("选择要变声的歌曲、录音或视频（mp3、m4a、wav、flac、ogg、amr，或视频里的声音）。")
-            SmallButton("选择音频文件", filled = true, enabled = !conv.staging) { pick.launch(arrayOf("audio/*", "video/*", "application/ogg")) }
+            Caption("اختر أغنية أو تسجيلًا أو فيديو لتغيير الصوت (mp3، m4a، wav، flac، ogg، amr، أو الصوت من فيديو).")
+            SmallButton("اختيار ملف صوت", filled = true, enabled = !conv.staging) { pick.launch(arrayOf("audio/*", "video/*", "application/ogg")) }
         }
         if (conv.staging) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Caption("读取文件…")
+                Caption("قراءة الملف…")
             }
         }
-        Explain("从其他应用打开",
-            "在微信、QQ、文件管理器、录音机、音乐播放器里，对音频选择「用其他应用打开」或「分享」，再选「用 rvc手机版 变声」，" +
-                "就会来到这里并载入文件。微信 / QQ 的语音消息是 SILK 编码，系统解码不了，需要先转成 mp3 等格式。")
+        Explain("الفتح من تطبيق آخر",
+            "من واتساب أو مدير الملفات أو مسجل الصوت أو مشغل الموسيقى، اختر للصوت «فتح بتطبيق آخر» أو «مشاركة»، ثم اختر «تغيير الصوت بصوتي»،" +
+                "فيفتح هنا ويُحمَّل الملف. الرسائل الصوتية في واتساب بترميز SILK لا يفكّه النظام، فحوّلها أولًا إلى mp3 أو ما شابه.")
     }
 }
 
@@ -803,39 +810,39 @@ private fun ConvertInputSection() {
 private fun ConvertParamsSection() {
     val c = RvcController
     val s = c.settings
-    Section("cparams", "转换参数", summary = "变调 %+d · 检索 %.2f · %s".format(s.convPitch, s.convIndexRate, s.convFormat.uppercase())) {
-        ParamSlider("变调", s.convPitch.toFloat(), -24f..24f, 47, "%+d".format(s.convPitch)) { v -> c.update { it.copy(convPitch = v.roundToInt()) } }
+    Section("cparams", "إعدادات التحويل", summary = "الطبقة %+d · الاسترجاع %.2f · %s".format(s.convPitch, s.convIndexRate, s.convFormat.uppercase())) {
+        ParamSlider("تغيير الطبقة", s.convPitch.toFloat(), -24f..24f, 47, "%+d".format(s.convPitch)) { v -> c.update { it.copy(convPitch = v.roundToInt()) } }
         F0MethodField(s.convF0Method) { id -> c.update { it.copy(convF0Method = id) } }
-        ParamSlider("检索占比", s.convIndexRate, 0f..1f, 99, "%.2f".format(s.convIndexRate)) { v -> c.update { it.copy(convIndexRate = v) } }
-        ParamSlider("音量融合", s.convRmsMix, 0f..1f, 99, "%.2f".format(s.convRmsMix)) { v -> c.update { it.copy(convRmsMix = v) } }
-        ParamSlider("保护清辅音", s.convProtect, 0f..0.5f, 49, if (s.convProtect >= 0.5f) "关" else "%.2f".format(s.convProtect)) { v ->
+        ParamSlider("نسبة الاسترجاع", s.convIndexRate, 0f..1f, 99, "%.2f".format(s.convIndexRate)) { v -> c.update { it.copy(convIndexRate = v) } }
+        ParamSlider("دمج مستوى الصوت", s.convRmsMix, 0f..1f, 99, "%.2f".format(s.convRmsMix)) { v -> c.update { it.copy(convRmsMix = v) } }
+        ParamSlider("حماية الحروف المهموسة", s.convProtect, 0f..0.5f, 49, if (s.convProtect >= 0.5f) "إيقاف" else "%.2f".format(s.convProtect)) { v ->
             c.update { it.copy(convProtect = v) }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Label("输出格式")
+            Label("صيغة الإخراج")
             Box(Modifier.weight(1f)) {
-                Segmented(listOf("WAV 无损", "M4A 体积小"), if (s.convFormat == "m4a") 1 else 0) { i ->
+                Segmented(listOf("WAV بلا فقد", "M4A حجم أصغر"), if (s.convFormat == "m4a") 1 else 0) { i ->
                     c.update { it.copy(convFormat = if (i == 1) "m4a" else "wav") }
                 }
             }
         }
-        Explain("参数说明",
-            "和 RVC WebUI「模型推理」一样处理整段音频，默认值也相同（音高算法默认 FCPE）。\n" +
-                "变调：半音数，升八度 +12、降八度 −12；男声转女声常用 +12。\n" +
-                "检索占比（检索特征占比）：用模型索引（.index）替换音色特征的比例，越高越像目标音色，太高可能吐字含糊；模型没有索引时不起作用。\n" +
-                "音量融合（输入源音量包络替换输出音量包络融合比例）：越靠近 1 越保留模型输出的音量起伏，越靠近 0 越跟随原音频。\n" +
-                "保护清辅音：保护清辅音和呼吸声，减少电音撕裂；0.5 为不开启。\n" +
-                "WAV 和 RVC 一样按模型采样率输出；M4A（AAC）体积约为 WAV 的十分之一，适合发给别人。\n" +
-                "「延迟与性能」里的 CPU 线程和 FP16 也用于这里；转换时手机可以锁屏或切到别的应用。")
+        Explain("شرح الإعدادات",
+            "يعالج الملف كاملًا مثل «استنتاج النموذج» في RVC WebUI وبنفس القيم الافتراضية (خوارزمية النغمة الافتراضية FCPE).\n" +
+                "تغيير الطبقة: بعدد الأنصاف، رفع أوكتاف +12 وخفضه −12، ولتحويل صوت رجل إلى امرأة يُستخدم عادة +12.\n" +
+                "نسبة الاسترجاع: مقدار استبدال سمات الصوت بفهرس النموذج (.index)، وكلما ارتفعت صار الصوت أقرب إلى الهدف، وإن زادت جدًا قد يصبح النطق غير واضح؛ ولا أثر لها إن لم يكن للنموذج فهرس.\n" +
+                "دمج مستوى الصوت: كلما اقترب من 1 حافظ على تقلّبات مستوى صوت النموذج، وكلما اقترب من 0 تبع الصوت الأصلي.\n" +
+                "حماية الحروف المهموسة: تحمي الحروف المهموسة وأنفاس الكلام وتقلل التمزق الإلكتروني؛ و0.5 تعني إيقافها.\n" +
+                "WAV يُخرج بمعدل عينات النموذج كما في RVC، وM4A (AAC) حجمه نحو عُشر WAV وهو المناسب للإرسال.\n" +
+                "مسارات CPU و FP16 من «التأخير والأداء» تُستخدم هنا أيضًا، ويمكن قفل الشاشة أو الانتقال لتطبيق آخر أثناء التحويل.")
     }
 }
 
 @Composable
 private fun ConvertResultsSection() {
     val results = Converter.results
-    Section("cresults", "转换结果", summary = if (results.isEmpty()) "无" else "${results.size} 个") {
+    Section("cresults", "نتائج التحويل", summary = if (results.isEmpty()) "لا يوجد" else "${results.size} ملف") {
         if (results.isEmpty()) {
-            Caption("转换好的音频会出现在这里，可以试听、分享给微信 / QQ 好友，或保存到「音乐/RVC」。")
+            Caption("ستظهر الملفات المحوَّلة هنا، ويمكنك سماعها أو مشاركتها أو حفظها في «الموسيقى/RVC».")
         }
         results.forEachIndexed { i, r ->
             if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -851,18 +858,18 @@ private fun ResultRow(r: Converter.Result, showDelete: Boolean = true) {
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(r.file.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Caption("${Converter.clock(r.durationS)} · ${sizeText(r.size)} · ${r.format.uppercase()} · ${r.model} 变调 %+d".format(r.pitch))
+        Caption("${Converter.clock(r.durationS)} · ${sizeText(r.size)} · ${r.format.uppercase()} · ${r.model} الطبقة %+d".format(r.pitch))
         PlayProgress(r.file)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { AudioPreview.toggle(r.file) }) { Text(if (AudioPreview.playing == r.file) "停止" else "播放") }
-            TextButton(onClick = { runCatching { Converter.share(ctx, r) }.onFailure { RvcController.message = "无法分享：${it.message}" } }) { Text("分享") }
-            TextButton(onClick = { Converter.saveToMusic(r) }) { Text("保存到音乐") }
+            TextButton(onClick = { AudioPreview.toggle(r.file) }) { Text(if (AudioPreview.playing == r.file) "إيقاف" else "تشغيل") }
+            TextButton(onClick = { runCatching { Converter.share(ctx, r) }.onFailure { RvcController.message = "تعذّرت المشاركة: ${it.message}" } }) { Text("مشاركة") }
+            TextButton(onClick = { Converter.saveToMusic(r) }) { Text("حفظ في الموسيقى") }
             Spacer(Modifier.weight(1f))
             if (showDelete) {
                 TextButton(onClick = {
                     if (AudioPreview.playing == r.file) AudioPreview.stop()
                     Converter.delete(r)
-                }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("删除") }
+                }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("حذف") }
             }
         }
     }
@@ -893,41 +900,41 @@ private fun ConvertBar() {
         ) {
             when {
                 c.running -> {
-                    Caption("实时变声（${modeName(c.runningMode)}）正在运行，停止后才能转换文件。")
+                    Caption("تغيير الصوت المباشر (${modeName(c.runningMode)}) يعمل الآن، أوقفه أولًا لتحويل ملف.")
                     FilledTonalButton(
                         onClick = { VoiceService.stop(ctx) }, modifier = Modifier.fillMaxWidth().height(46.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
-                    ) { Text("停止实时变声", fontWeight = FontWeight.SemiBold) }
+                    ) { Text("إيقاف تغيير الصوت المباشر", fontWeight = FontWeight.SemiBold) }
                 }
                 conv.converting -> {
                     val p = conv.progress
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(if (p <= 0f) "加载模型…" else "转换中 %d%%".format((p * 100).roundToInt()),
+                            Text(if (p <= 0f) "تحميل الصوت…" else "جارٍ التحويل %d%%".format((p * 100).roundToInt()),
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                             if (p <= 0f) LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
                             else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().height(4.dp))
                             val elapsed = (SystemClock.elapsedRealtime() - conv.startedAt) / 1000.0
-                            Caption(if (p > 0.1f) "已用 ${Converter.clock(elapsed)} · 剩余约 ${Converter.clock(elapsed * (1 - p) / p)}"
-                                else "已用 ${Converter.clock(elapsed)}")
+                            Caption(if (p > 0.1f) "مضى ${Converter.clock(elapsed)} · الباقي نحو ${Converter.clock(elapsed * (1 - p) / p)}"
+                                else "مضى ${Converter.clock(elapsed)}")
                         }
                         Spacer(Modifier.width(12.dp))
-                        OutlinedButton(onClick = { conv.cancel() }) { Text("取消") }
+                        OutlinedButton(onClick = { conv.cancel() }) { Text("إلغاء") }
                     }
                 }
                 else -> {
                     val model = c.models.firstOrNull { it.id == c.settings.modelId }
                     val why = when {
-                        !c.assetsReady -> "基础模型未就绪"
-                        model == null -> "先在上面选择或导入模型"
-                        conv.input == null -> "先选择音频文件"
+                        !c.assetsReady -> "النموذج الأساسي غير جاهز"
+                        model == null -> "اختر صوتًا أو استورده من الأعلى أولًا"
+                        conv.input == null -> "اختر ملف صوت أولًا"
                         else -> null
                     }
                     Button(
                         onClick = { conv.start(ctx)?.let { c.message = it } }, modifier = Modifier.fillMaxWidth().height(46.dp),
                         enabled = why == null && c.busy == null && !conv.staging && c.installProgress == null,
-                    ) { Text(why ?: "开始转换", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(why ?: "بدء التحويل", fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -942,9 +949,9 @@ private fun FinishedDialog(r: Converter.Result) {
     }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("转换完成") },
+        title = { Text("تم التحويل") },
         text = { ResultRow(r, showDelete = false) },
-        confirmButton = { TextButton(onClick = close) { Text("关闭") } },
+        confirmButton = { TextButton(onClick = close) { Text("إغلاق") } },
     )
 }
 
@@ -952,7 +959,7 @@ private fun FinishedDialog(r: Converter.Result) {
 private fun ImportDialog(
     initialPth: Uri? = null,
     initialIndex: Uri? = null,
-    title: String = "导入 RVC 模型",
+    title: String = "استيراد صوت RVC",
     onDismiss: () -> Unit,
     onLibrary: (() -> Unit)? = null,
     onImport: (Uri, Uri?) -> Unit,
@@ -967,18 +974,18 @@ private fun ImportDialog(
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("直接使用 RVC WebUI 导出的推理模型（weights/*.pth）和 added_*.index，无需转换。")
-                OutlinedButton(onClick = { pickPth.launch(arrayOf("*/*")) }) { Text(pth?.let { store.displayName(it) } ?: "选择 .pth 文件") }
-                OutlinedButton(onClick = { pickIdx.launch(arrayOf("*/*")) }) { Text(idx?.let { store.displayName(it) } ?: "选择 .index 文件（可选）") }
+                Text("استخدم نموذج الاستنتاج الذي يصدّره RVC WebUI (weights/*.pth) مع added_*.index مباشرة، بلا تحويل.")
+                OutlinedButton(onClick = { pickPth.launch(arrayOf("*/*")) }) { Text(pth?.let { store.displayName(it) } ?: "اختيار ملف .pth") }
+                OutlinedButton(onClick = { pickIdx.launch(arrayOf("*/*")) }) { Text(idx?.let { store.displayName(it) } ?: "اختيار ملف .index (اختياري)") }
                 if (onLibrary != null) {
                     HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    Text("没有模型文件？从在线模型库挑选，点一下就能下载导入。", style = MaterialTheme.typography.bodySmall)
-                    FilledTonalButton(onClick = onLibrary) { Text("打开在线模型库") }
+                    Text("لا يوجد ملف صوت؟ اختر من مكتبة الأصوات، بضغطة واحدة يُنزَّل ويُستورد.", style = MaterialTheme.typography.bodySmall)
+                    FilledTonalButton(onClick = onLibrary) { Text("فتح مكتبة الأصوات") }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { pth?.let { onImport(it, idx) } }, enabled = pth != null) { Text("导入") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = { pth?.let { onImport(it, idx) } }, enabled = pth != null) { Text("استيراد") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("إلغاء") } },
     )
 }
 
@@ -991,7 +998,7 @@ private fun SharedFilesDialog(sh: RvcController.SharedFiles) {
     val idxUri = sh.index?.let { Uri.fromFile(it) }
     var asNewModel by remember(sh) { mutableStateOf(sh.pth != null) }
     if (asNewModel) {
-        ImportDialog(initialPth = pthUri, initialIndex = idxUri, title = "导入收到的模型", onDismiss = { c.clearShared() }) { p, i ->
+        ImportDialog(initialPth = pthUri, initialIndex = idxUri, title = "استيراد الصوت المستلم", onDismiss = { c.clearShared() }) { p, i ->
             c.importModel(p, i)
             c.clearShared()
         }
@@ -1000,23 +1007,23 @@ private fun SharedFilesDialog(sh: RvcController.SharedFiles) {
     val models = c.models
     AlertDialog(
         onDismissRequest = { c.clearShared() },
-        title = { Text("收到索引文件") },
+        title = { Text("تم استلام ملف فهرس") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${sh.index?.name}\n选择要添加索引的模型（索引维度需与模型一致）：")
-                if (models.isEmpty()) Text("还没有模型，请与 .pth 一起导入。", style = MaterialTheme.typography.bodySmall)
+                Text("${sh.index?.name}\nاختر الصوت الذي تُضاف إليه هذه الفهرسة (يجب أن يتوافق الفهرس مع الصوت):")
+                if (models.isEmpty()) Text("لا يوجد صوت بعد، استورده مع ملف .pth.", style = MaterialTheme.typography.bodySmall)
                 models.forEach { m ->
                     OutlinedButton(onClick = {
                         idxUri?.let { c.attachIndex(m, it) }
                         c.clearShared()
                     }, modifier = Modifier.fillMaxWidth()) {
-                        Text("${m.name} (${m.version}, ${m.sampleRate / 1000}k${if (m.hasIndex) ", 替换现有索引" else ""})")
+                        Text("${m.name} (${m.version}, ${m.sampleRate / 1000}k${if (m.hasIndex) "، استبدال الفهرس الحالي" else ""})")
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { asNewModel = true }) { Text("选择 .pth 一起导入") } },
-        dismissButton = { TextButton(onClick = { c.clearShared() }) { Text("取消") } },
+        confirmButton = { TextButton(onClick = { asNewModel = true }) { Text("اختيار .pth للاستيراد معه") } },
+        dismissButton = { TextButton(onClick = { c.clearShared() }) { Text("إلغاء") } },
     )
 }
 
@@ -1037,7 +1044,7 @@ private fun MoreInfoMenu() {
         val view = { u: String -> ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u))) }
         runCatching { view(appUrl ?: url) }
             .recoverCatching { if (appUrl != null) view(url) else throw it }
-            .onFailure { RvcController.message = "无法打开链接：$url" }
+            .onFailure { RvcController.message = "تعذّر فتح الرابط: $url" }
     }
     @Composable
     fun LinkItem(title: String, subtitle: String, url: String, appUrl: String? = null) = DropdownMenuItem(
@@ -1050,15 +1057,15 @@ private fun MoreInfoMenu() {
         onClick = { openUrl(url, appUrl) },
     )
     Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "更多信息" }) {
+        IconButton(onClick = { open = true }, modifier = Modifier.semantics { contentDescription = "مزيد من المعلومات" }) {
             Text("⋮", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            LinkItem("GitHub：给个 Star", "nasuiyile/mobile-rvc", REPO_URL)
-            LinkItem("B 站：关注我", "space.bilibili.com/$BILIBILI_UID", BILIBILI_URL, BILIBILI_APP_URL)
-            LinkItem("原版 RVC 项目", "RVC-Project/Retrieval-based-Voice-Conversion-WebUI", RVC_URL)
+            LinkItem("GitHub: امنح نجمة", "nasuiyile/mobile-rvc", REPO_URL)
+            LinkItem("المطوّر الأصلي على GitHub", "space.bilibili.com/$BILIBILI_UID", BILIBILI_URL, BILIBILI_APP_URL)
+            LinkItem("مشروع RVC الأصلي", "RVC-Project/Retrieval-based-Voice-Conversion-WebUI", RVC_URL)
             HorizontalDivider()
-            DropdownMenuItem(text = { Text("版本 ${BuildConfig.VERSION_NAME}") }, onClick = {}, enabled = false)
+            DropdownMenuItem(text = { Text("الإصدار ${BuildConfig.VERSION_NAME}") }, onClick = {}, enabled = false)
         }
     }
 }
@@ -1257,7 +1264,7 @@ private fun SelectField(text: String, items: List<Pair<String, String>>, modifie
 @Composable
 private fun Explain(title: String, text: String) {
     var open by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { open = !open }.padding(vertical = 4.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { open = !open }.padding(vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Chevron(open)

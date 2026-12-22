@@ -1,0 +1,2126 @@
+[
+{
+"file": "engine/BaseModelInstaller.kt",
+"line": 108,
+"i": 0,
+"text": "\"基础模型\""
+},
+{
+"file": "engine/BaseModelInstaller.kt",
+"line": 109,
+"i": 0,
+"text": "\"\\n（其余的已下载好）\""
+},
+{
+"file": "engine/BaseModelInstaller.kt",
+"line": 136,
+"i": 0,
+"text": "\"$label 生成的文件校验失败\""
+},
+{
+"file": "engine/BaseModelInstaller.kt",
+"line": 155,
+"i": 0,
+"text": "\"安装包里没有 ${s.getString(\""
+},
+{
+"file": "engine/BaseModelInstaller.kt",
+"line": 161,
+"i": 0,
+"text": "\"$label：安装包里的文件校验失败\""
+},
+{
+"file": "engine/BaseModelInstaller.kt",
+"line": 166,
+"i": 0,
+"text": "\"无法保存 ${dst.name}\""
+},
+{
+"file": "engine/BaseModelInstaller.kt",
+"line": 176,
+"i": 0,
+"text": "\"$label 下载失败\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 78,
+"i": 0,
+"text": "\"单声道\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 78,
+"i": 1,
+"text": "\"$ch 声道\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 107,
+"i": 0,
+"text": "\"无法打开 $name\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 130,
+"i": 0,
+"text": "\"请先选择音频文件\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 132,
+"i": 0,
+"text": "\"请先停止实时变声\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 133,
+"i": 0,
+"text": "\"基础模型未就绪\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 134,
+"i": 0,
+"text": "\"请先选择或导入模型\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 167,
+"i": 0,
+"text": "\"基础模型未就绪\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 176,
+"i": 0,
+"text": "\"转换失败：$e\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 179,
+"i": 0,
+"text": "\"无法保存 ${out.name}\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 190,
+"i": 0,
+"text": "\"转换失败：${t.message ?: t}\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 228,
+"i": 0,
+"text": "\"分享 ${r.file.name}\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 242,
+"i": 0,
+"text": "\"系统拒绝创建文件\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 253,
+"i": 0,
+"text": "\"已保存到 音乐/RVC/$shown\""
+},
+{
+"file": "engine/Converter.kt",
+"line": 256,
+"i": 0,
+"text": "\"保存失败：${t.message ?: t}\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 29,
+"i": 0,
+"text": "\"文件校验失败，请重新下载\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 52,
+"i": 0,
+"text": "\"下载不完整\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 63,
+"i": 0,
+"text": "\"$name 上的文件大小不对（$total 字节）\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 80,
+"i": 0,
+"text": "\"$name 太慢，换下一个\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 114,
+"i": 0,
+"text": "\"基础模型\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 118,
+"i": 0,
+"text": "\"已暂停下载${w.trimEnd()}（已下载的部分会保留，下次接着下）\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 119,
+"i": 0,
+"text": "\"${w.trimStart()}下载失败：无法连接服务器，请检查网络\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 120,
+"i": 0,
+"text": "\"${w.trimStart()}下载失败：连接超时，请稍后重试\""
+},
+{
+"file": "engine/MirrorDownload.kt",
+"line": 121,
+"i": 0,
+"text": "\"${w.trimStart()}下载失败：${t.message ?: t}\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 14,
+"i": 0,
+"text": "\"已取消\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 33,
+"i": 0,
+"text": "\"HTTP $code 没有跳转地址\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 36,
+"i": 0,
+"text": "\"不支持的地址: $target\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 43,
+"i": 0,
+"text": "\"HTTP $code：没有访问权限\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 44,
+"i": 0,
+"text": "\"HTTP 404：文件不存在\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 51,
+"i": 0,
+"text": "\"跳转次数过多\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 82,
+"i": 0,
+"text": "\"下载不完整（$done / $total 字节）\""
+},
+{
+"file": "engine/ModelDownloader.kt",
+"line": 129,
+"i": 0,
+"text": "\"无法读取压缩包（只支持 .zip）\""
+},
+{
+"file": "engine/ModelScope.kt",
+"line": 71,
+"i": 0,
+"text": "\"七七/qiqi.pth\""
+},
+{
+"file": "engine/RmvpeInstaller.kt",
+"line": 26,
+"i": 0,
+"text": "\"魔搭社区\""
+},
+{
+"file": "engine/RmvpeInstaller.kt",
+"line": 27,
+"i": 0,
+"text": "\"魔搭社区（镜像 2）\""
+},
+{
+"file": "engine/RmvpeInstaller.kt",
+"line": 28,
+"i": 0,
+"text": "\"魔搭社区（镜像 3）\""
+},
+{
+"file": "engine/RmvpeInstaller.kt",
+"line": 29,
+"i": 0,
+"text": "\"魔搭社区（镜像 4）\""
+},
+{
+"file": "engine/RmvpeInstaller.kt",
+"line": 46,
+"i": 0,
+"text": "\"RMVPE 模型还没有下载\""
+},
+{
+"file": "engine/RmvpeInstaller.kt",
+"line": 84,
+"i": 0,
+"text": "\"RMVPE 已安装\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 101,
+"i": 0,
+"text": "\"基础模型安装失败: ${t.message}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 113,
+"i": 0,
+"text": "\"基础模型已下载，可以开始使用了\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 117,
+"i": 0,
+"text": "\"导入基础模型包…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 121,
+"i": 0,
+"text": "\"基础模型包已导入\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 123,
+"i": 0,
+"text": "\"导入失败: ${t.message}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 161,
+"i": 0,
+"text": "\"接收文件…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 173,
+"i": 0,
+"text": "\"无法打开 $name\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 178,
+"i": 0,
+"text": "\"一次只转换一个音频\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 196,
+"i": 0,
+"text": "\"无法使用：${rejected.joinToString()}\\n可以打开音频 / 视频文件来变声，或导入 RVC 导出的 .pth 模型和 added_*.index 索引。\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 197,
+"i": 0,
+"text": "\"已忽略：${rejected.joinToString()}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 201,
+"i": 0,
+"text": "\"读取分享的文件失败: ${t.message}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 214,
+"i": 0,
+"text": "\"导入模型…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 219,
+"i": 0,
+"text": "\"已导入 ${m.name} (${m.version}, ${m.sampleRate / 1000}k${if (m.hasIndex) \""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 221,
+"i": 0,
+"text": "\"导入失败: ${t.message}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 243,
+"i": 0,
+"text": "\"连接中…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 249,
+"i": 0,
+"text": "\"下载 %s  %.1f / %.1f MB（%d%%）\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 250,
+"i": 0,
+"text": "\"下载 %s  %.1f MB\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 255,
+"i": 0,
+"text": "\"解压 ${pth.name}…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 258,
+"i": 0,
+"text": "\"压缩包里没有 .pth 模型\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 262,
+"i": 0,
+"text": "\"导入模型…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 266,
+"i": 0,
+"text": "\"转换索引…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 272,
+"i": 0,
+"text": "\"已下载并导入 ${done.name} (${done.version}, ${done.sampleRate / 1000}k${if (done.hasIndex) \""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 273,
+"i": 0,
+"text": "\"\\n索引未能使用：${it.message}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 277,
+"i": 0,
+"text": "\"下载已取消\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 278,
+"i": 0,
+"text": "\"下载失败：无法连接服务器，请检查网络\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 279,
+"i": 0,
+"text": "\"下载失败：连接超时，请稍后重试\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 280,
+"i": 0,
+"text": "\"下载失败: ${t.message}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 290,
+"i": 0,
+"text": "\"转换索引…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 295,
+"i": 0,
+"text": "\"索引已添加到 ${model.name}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 297,
+"i": 0,
+"text": "\"索引导入失败: ${t.message}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 315,
+"i": 0,
+"text": "\"基础模型未就绪\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 317,
+"i": 0,
+"text": "\"请先选择/导入模型\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 321,
+"i": 0,
+"text": "\"加载模型（首次使用加速器时需编译，可能较慢）…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 358,
+"i": 0,
+"text": "\"正在转换文件，请等它完成或取消\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 374,
+"i": 0,
+"text": "\"无法启动虚拟麦克风服务：${ShellBridge.lastError}\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 378,
+"i": 0,
+"text": "\"pipe 创建失败\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 379,
+"i": 0,
+"text": "\"pipe 创建失败\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 407,
+"i": 0,
+"text": "\"${ShellBridge.name} 端启动失败: ${sr.getString(\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 436,
+"i": 0,
+"text": "\"${ShellBridge.name} 端服务反复退出，变声已停止。\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 437,
+"i": 0,
+"text": "\"请检查 Root 授权\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 437,
+"i": 1,
+"text": "\"请检查 Shizuku 是否在运行\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 438,
+"i": 0,
+"text": "\"，以及系统是否在清理后台。\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 444,
+"i": 0,
+"text": "\"${ShellBridge.name} 端服务已退出，重新启动失败：$err\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 477,
+"i": 0,
+"text": "\"请先停止实时变声\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 477,
+"i": 1,
+"text": "\"正在转换文件，请等它完成或取消\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 484,
+"i": 0,
+"text": "\"性能测试中…\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 489,
+"i": 0,
+"text": "\"每块 %.0f ms：平均 %.1f ms，最慢 %.1f ms，实时率 %.2f\\nHuBERT %.1f · 音高 %.1f · 检索 %.1f · 编码 %.1f · flow %.1f · 声码器 %.1f · 后处理 %.1f\\n后端：%s · %d 线程 · 性能提示 %s\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 494,
+"i": 0,
+"text": "\"$it 线程\""
+},
+{
+"file": "engine/RvcController.kt",
+"line": 494,
+"i": 1,
+"text": "\"不可用\""
+},
+{
+"file": "engine/Settings.kt",
+"line": 10,
+"i": 0,
+"text": "\"CPU 原生 NEON\""
+},
+{
+"file": "engine/Settings.kt",
+"line": 14,
+"i": 0,
+"text": "\"NPU 骁龙 HTP (QNN)\""
+},
+{
+"file": "engine/Settings.kt",
+"line": 15,
+"i": 0,
+"text": "\"GPU 骁龙 Adreno (QNN)\""
+},
+{
+"file": "engine/Settings.kt",
+"line": 50,
+"i": 0,
+"text": "\",  // 音高算法: \""
+},
+{
+"file": "engine/Settings.kt",
+"line": 56,
+"i": 0,
+"text": "\"输入监听\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 46,
+"i": 0,
+"text": "\"未检测到\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 47,
+"i": 0,
+"text": "\"开始时请求授权\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 48,
+"i": 0,
+"text": "\"等待授权…\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 49,
+"i": 0,
+"text": "\"授权失败\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 50,
+"i": 0,
+"text": "\"已连接\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 82,
+"i": 0,
+"text": "\"未找到 su\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 123,
+"i": 0,
+"text": "\"超时\""
+},
+{
+"file": "shizuku/RootBridge.kt",
+"line": 123,
+"i": 1,
+"text": "\"退出码 ${p.exitValue()}\""
+},
+{
+"file": "shizuku/ShellBridge.kt",
+"line": 40,
+"i": 0,
+"text": "\"Root 已连接\""
+},
+{
+"file": "shizuku/ShellBridge.kt",
+"line": 42,
+"i": 0,
+"text": "\"Shizuku 已授权\""
+},
+{
+"file": "shizuku/ShellBridge.kt",
+"line": 43,
+"i": 0,
+"text": "\"等待 Root 授权…\""
+},
+{
+"file": "shizuku/ShellBridge.kt",
+"line": 44,
+"i": 0,
+"text": "\"使用 Root\""
+},
+{
+"file": "shizuku/ShellBridge.kt",
+"line": 45,
+"i": 0,
+"text": "\"Root 授权失败\""
+},
+{
+"file": "shizuku/ShellBridge.kt",
+"line": 69,
+"i": 0,
+"text": "\"Shizuku 服务连接失败\""
+},
+{
+"file": "shizuku/ShellBridge.kt",
+"line": 76,
+"i": 0,
+"text": "\"需要 Shizuku 或 Root（Shizuku $shizukuText，未检测到 Root）\""
+},
+{
+"file": "shizuku/ShizukuBridge.kt",
+"line": 34,
+"i": 0,
+"text": "\"Shizuku 未运行\""
+},
+{
+"file": "shizuku/ShizukuBridge.kt",
+"line": 35,
+"i": 0,
+"text": "\"未授权\""
+},
+{
+"file": "shizuku/ShizukuBridge.kt",
+"line": 36,
+"i": 0,
+"text": "\"已授权\""
+},
+{
+"file": "shizuku/ShizukuBridge.kt",
+"line": 37,
+"i": 0,
+"text": "\"已连接 (root)\""
+},
+{
+"file": "shizuku/ShizukuBridge.kt",
+"line": 37,
+"i": 1,
+"text": "\"已连接 (shell)\""
+},
+{
+"file": "ui/AudioPreview.kt",
+"line": 40,
+"i": 0,
+"text": "\"无法播放：${t.message ?: t}\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 142,
+"i": 0,
+"text": "\"用其他应用打开\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 242,
+"i": 0,
+"text": "\"缺少基础模型\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 243,
+"i": 0,
+"text": "\"用 tools/build_assets.sh 生成后重新打包 APK，或导入基础模型包 (.zip)。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 244,
+"i": 0,
+"text": "\"导入基础模型包\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 288,
+"i": 0,
+"text": "\"复制\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 295,
+"i": 0,
+"text": "\"确定\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 300,
+"i": 0,
+"text": "\"复制\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 318,
+"i": 0,
+"text": "\"rvc手机版\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 327,
+"i": 0,
+"text": "\"正在安装基础模型（HuBERT / FCPE）…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 335,
+"i": 0,
+"text": "\"取消\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 356,
+"i": 0,
+"text": "\"正在转换文件…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 359,
+"i": 0,
+"text": "\"正在以「${modeName(c.runningMode)}」运行，停止后再开始才会换成「${modeName(shown)}」。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 366,
+"i": 0,
+"text": "\"停止音频转换\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 377,
+"i": 0,
+"text": "\"开始音频转换\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 385,
+"i": 0,
+"text": "\"虚拟麦克风\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 385,
+"i": 1,
+"text": "\"本地监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 409,
+"i": 0,
+"text": "\"正在启动…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 411,
+"i": 0,
+"text": "\"待命：其他应用开始录音时自动变声\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 416,
+"i": 0,
+"text": "\"延迟 \""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 418,
+"i": 0,
+"text": "\"　推理 %.0f / %.0f ms · 实时率 %.2f\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 423,
+"i": 0,
+"text": "\"正在变声（语音消息模式）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 423,
+"i": 1,
+"text": "\"正在变声（通话模式）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 428,
+"i": 0,
+"text": "\"错误：$it\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 433,
+"i": 0,
+"text": "\"没有收到麦克风数据，正在重新连接采集…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 436,
+"i": 0,
+"text": "\"采集到的是纯静音：麦克风被系统静音，或被别的应用占用\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 437,
+"i": 0,
+"text": "\"对方应用的录音被系统静音了（它不在前台，或麦克风被别的应用占用）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 444,
+"i": 0,
+"text": "\"算法延迟 %.0f ms\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 447,
+"i": 0,
+"text": "\"HuBERT %.0f · %s %.0f · 索引 %.0f · 编码 %.0f · 流 %.0f · 声码器 %.0f ms\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 451,
+"i": 0,
+"text": "\"后端 ${backendSummary(st?.optJSONObject(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 452,
+"i": 0,
+"text": "\"超时块 ${st?.optLong(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 452,
+"i": 1,
+"text": "\")} · 欠载 ${st?.optLong(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 452,
+"i": 2,
+"text": "\")} · 丢弃 ${st?.optLong(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 452,
+"i": 3,
+"text": "\")} 采样\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 454,
+"i": 0,
+"text": "\"输入电平 %.0f dB\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 455,
+"i": 0,
+"text": "\" · 音频流重连 $reopens 次\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 457,
+"i": 0,
+"text": "\"注入：采集 ${sh.optLong(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 457,
+"i": 1,
+"text": "\")} / 注入 ${sh.optLong(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 457,
+"i": 2,
+"text": "\")} 采样${sh.optString(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 465,
+"i": 0,
+"text": "\"HuBERT cpu · 声码器 native_fp16\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 467,
+"i": 0,
+"text": "\")} · 声码器 ${be.optString(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 480,
+"i": 0,
+"text": "\"模型\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 480,
+"i": 1,
+"text": "\"未选择\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 482,
+"i": 0,
+"text": "\"，含索引\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 482,
+"i": 1,
+"text": "\"未选择模型\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 483,
+"i": 0,
+"text": "\"，含索引\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 484,
+"i": 0,
+"text": "\"还没有模型，请先导入 .pth\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 488,
+"i": 0,
+"text": "\"导入 .pth\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 489,
+"i": 0,
+"text": "\"更换 .index\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 489,
+"i": 1,
+"text": "\"添加 .index\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 495,
+"i": 0,
+"text": "\"删除\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 505,
+"i": 0,
+"text": "\"变声参数\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 505,
+"i": 1,
+"text": "\"音调 %+.0f · 索引 %.2f\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 506,
+"i": 0,
+"text": "\"音调\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 507,
+"i": 0,
+"text": "\"性别因子\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 509,
+"i": 0,
+"text": "\"响度因子\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 510,
+"i": 0,
+"text": "\"响应阈值\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 510,
+"i": 1,
+"text": "\"关\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 512,
+"i": 0,
+"text": "\"降噪\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 513,
+"i": 0,
+"text": "\"输入\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 514,
+"i": 0,
+"text": "\"输出\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 531,
+"i": 0,
+"text": "\"延迟与性能\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 531,
+"i": 1,
+"text": "\"采样 %.2f s · %s · %s + %s\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 534,
+"i": 0,
+"text": "\"这一组在重新开始后生效。采样长度越小延迟越低，但必须大于每块的推理时间。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 536,
+"i": 0,
+"text": "\"采样长度\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 537,
+"i": 0,
+"text": "\"淡入淡出\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 538,
+"i": 0,
+"text": "\"额外推理\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 545,
+"i": 0,
+"text": "\"声码器\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 550,
+"i": 0,
+"text": "\"CPU 线程\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 550,
+"i": 1,
+"text": "\"自动 $auto\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 551,
+"i": 0,
+"text": "\"FP16 半精度\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 551,
+"i": 1,
+"text": "\"原生 NEON / GPU / NPU\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 552,
+"i": 0,
+"text": "\"NSF 相位跨块连续\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 552,
+"i": 1,
+"text": "\"实验功能\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 554,
+"i": 0,
+"text": "\"性能测试\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 555,
+"i": 0,
+"text": "\"测出每块的推理耗时\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 568,
+"i": 0,
+"text": "\"本地监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 568,
+"i": 1,
+"text": "\"增益 %.1f×\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 568,
+"i": 2,
+"text": "\" · 输入监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 569,
+"i": 0,
+"text": "\"麦克风 → 变声 → 耳机。戴上耳机后点「开始音频转换」，避免啸叫。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 570,
+"i": 0,
+"text": "\"输出增益\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 571,
+"i": 0,
+"text": "\"输出变声\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 571,
+"i": 1,
+"text": "\"输入监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 584,
+"i": 0,
+"text": "\"虚拟麦克风\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 584,
+"i": 1,
+"text": "\" · 本地监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 587,
+"i": 0,
+"text": "\" · 有 Root 时不需要\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 594,
+"i": 0,
+"text": "\"授权\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 599,
+"i": 0,
+"text": "\"可用（优先使用 Shizuku）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 602,
+"i": 0,
+"text": "\"重试\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 602,
+"i": 1,
+"text": "\"授权\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 607,
+"i": 0,
+"text": "\"Root 启动失败：$it\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 608,
+"i": 0,
+"text": "\"同时本地监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 608,
+"i": 1,
+"text": "\"自己也能听到变声\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 609,
+"i": 0,
+"text": "\"防静音底噪\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 609,
+"i": 1,
+"text": "\"没说话时不给对方纯静音，避免录音被判为无声而中断\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 611,
+"i": 0,
+"text": "\"底噪电平\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 613,
+"i": 0,
+"text": "\"虚拟麦克风说明\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 614,
+"i": 0,
+"text": "\"微信、QQ 等应用录音时会自动收到变声后的声音；平时不占用麦克风。每次录音开头约 0.4–0.6 秒没有人声（不会漏出本音），采样长度越小这段越短。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 615,
+"i": 0,
+"text": "\"开了降噪或响应阈值时，不说话的那段输出是纯静音，有些应用会据此认定麦克风异常并立刻结束录音；\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 616,
+"i": 0,
+"text": "\"防静音底噪会在整段录音里垫上一层和安静房间差不多的底噪（默认 −60 dB，仍被中断就调大），重新开始后生效。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 617,
+"i": 0,
+"text": "\"需要 Shizuku 或 Root 二选一。已 root 的手机不用装 Shizuku：开始时会请求 Root 授权（KernelSU / APatch 要先在管理器里给本应用授予 Root）；Shizuku 已授权时优先用 Shizuku。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 618,
+"i": 0,
+"text": "\"首次使用会通过 Shizuku / Root 开启「RVC 虚拟麦克风」无障碍服务，只用来让变声采集和语音消息同时进行，不读取屏幕内容。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 619,
+"i": 0,
+"text": "\"输出增益\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 620,
+"i": 0,
+"text": "\"输出变声\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 620,
+"i": 1,
+"text": "\"输入监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 633,
+"i": 0,
+"text": "\"本地监听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 633,
+"i": 1,
+"text": "\"虚拟麦克风\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 633,
+"i": 2,
+"text": "\"文件转换\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 671,
+"i": 0,
+"text": "\"下载基础模型\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 673,
+"i": 0,
+"text": "\"精简版不含基础模型（${need?.labels?.joinToString(\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 673,
+"i": 1,
+"text": "\"HuBERT 和 FCPE\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 674,
+"i": 0,
+"text": "\"点一下就会从魔搭社区下载（国内可直接下载，中断后可以接着下），装好后和完整版用起来完全一样。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 678,
+"i": 0,
+"text": "\"继续下载（已下 %.0f MB）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 678,
+"i": 1,
+"text": "\"一键下载（%.0f MB）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 681,
+"i": 0,
+"text": "\"导入模型包\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 692,
+"i": 0,
+"text": "\"$label：连接中…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 693,
+"i": 0,
+"text": "\"%s：从%s下载  %.0f / %.0f MB\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 697,
+"i": 0,
+"text": "\"$label：校验并安装…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 699,
+"i": 0,
+"text": "\"$label：已完成\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 706,
+"i": 0,
+"text": "\"暂停\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 712,
+"i": 0,
+"text": "\"FCPE（默认，快且准）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 713,
+"i": 0,
+"text": "\"PM（最省电，怕噪音）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 714,
+"i": 0,
+"text": "\"Harvest（较慢）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 715,
+"i": 0,
+"text": "\"RMVPE（最准）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 715,
+"i": 1,
+"text": "\"RMVPE（最准，需下载）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 729,
+"i": 0,
+"text": "\"音高算法\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 734,
+"i": 0,
+"text": "\"音高算法说明\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 735,
+"i": 0,
+"text": "\"FCPE：默认，又快又准。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 736,
+"i": 0,
+"text": "\"PM：几乎不占 CPU 和内存，适合跑不动 FCPE 的手机；环境嘈杂时音高容易跳错。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 737,
+"i": 0,
+"text": "\"Harvest：传统算法，安静环境下稳定，但比 FCPE 慢好几倍，转换长文件时更明显。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 738,
+"i": 0,
+"text": "\"RMVPE：最准、抗噪最好，但计算量约为 FCPE 的 5 倍，加载时多占约 0.4–0.8 GB 内存，建议高端手机使用。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 739,
+"i": 0,
+"text": "\"模型 181 MB 不在安装包里，需要在线下载一次（来自魔搭社区，国内可直接下载，中断后可接着下）。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 747,
+"i": 0,
+"text": "\"已下载 %.0f / %.0f MB\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 749,
+"i": 0,
+"text": "\"继续下载\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 749,
+"i": 1,
+"text": "\"下载（181 MB）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 754,
+"i": 0,
+"text": "\"从%s下载 RMVPE  %.0f / %.0f MB\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 755,
+"i": 0,
+"text": "\"暂停\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 760,
+"i": 0,
+"text": "\"校验文件…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 760,
+"i": 1,
+"text": "\"安装 RMVPE…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 763,
+"i": 0,
+"text": "\"RMVPE 已下载（181 MB）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 765,
+"i": 0,
+"text": "\"删除\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 776,
+"i": 0,
+"text": "\"音频文件\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 776,
+"i": 1,
+"text": "\"未选择\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 782,
+"i": 0,
+"text": "\"停止试听\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 782,
+"i": 1,
+"text": "\"试听原音\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 783,
+"i": 0,
+"text": "\"换一个文件\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 786,
+"i": 0,
+"text": "\"选择要变声的歌曲、录音或视频（mp3、m4a、wav、flac、ogg、amr，或视频里的声音）。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 787,
+"i": 0,
+"text": "\"选择音频文件\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 793,
+"i": 0,
+"text": "\"读取文件…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 796,
+"i": 0,
+"text": "\"从其他应用打开\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 797,
+"i": 0,
+"text": "\"在微信、QQ、文件管理器、录音机、音乐播放器里，对音频选择「用其他应用打开」或「分享」，再选「用 rvc手机版 变声」，\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 798,
+"i": 0,
+"text": "\"就会来到这里并载入文件。微信 / QQ 的语音消息是 SILK 编码，系统解码不了，需要先转成 mp3 等格式。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 806,
+"i": 0,
+"text": "\"转换参数\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 806,
+"i": 1,
+"text": "\"变调 %+d · 检索 %.2f · %s\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 807,
+"i": 0,
+"text": "\"变调\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 809,
+"i": 0,
+"text": "\"检索占比\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 810,
+"i": 0,
+"text": "\"音量融合\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 811,
+"i": 0,
+"text": "\"保护清辅音\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 811,
+"i": 1,
+"text": "\"关\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 815,
+"i": 0,
+"text": "\"输出格式\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 817,
+"i": 0,
+"text": "\"WAV 无损\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 817,
+"i": 1,
+"text": "\"M4A 体积小\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 822,
+"i": 0,
+"text": "\"参数说明\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 823,
+"i": 0,
+"text": "\"和 RVC WebUI「模型推理」一样处理整段音频，默认值也相同（音高算法默认 FCPE）。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 824,
+"i": 0,
+"text": "\"变调：半音数，升八度 +12、降八度 −12；男声转女声常用 +12。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 825,
+"i": 0,
+"text": "\"检索占比（检索特征占比）：用模型索引（.index）替换音色特征的比例，越高越像目标音色，太高可能吐字含糊；模型没有索引时不起作用。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 826,
+"i": 0,
+"text": "\"音量融合（输入源音量包络替换输出音量包络融合比例）：越靠近 1 越保留模型输出的音量起伏，越靠近 0 越跟随原音频。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 827,
+"i": 0,
+"text": "\"保护清辅音：保护清辅音和呼吸声，减少电音撕裂；0.5 为不开启。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 828,
+"i": 0,
+"text": "\"WAV 和 RVC 一样按模型采样率输出；M4A（AAC）体积约为 WAV 的十分之一，适合发给别人。\\n\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 829,
+"i": 0,
+"text": "\"「延迟与性能」里的 CPU 线程和 FP16 也用于这里；转换时手机可以锁屏或切到别的应用。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 836,
+"i": 0,
+"text": "\"转换结果\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 836,
+"i": 1,
+"text": "\"无\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 836,
+"i": 2,
+"text": "\"${results.size} 个\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 838,
+"i": 0,
+"text": "\"转换好的音频会出现在这里，可以试听、分享给微信 / QQ 好友，或保存到「音乐/RVC」。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 854,
+"i": 0,
+"text": "\"${Converter.clock(r.durationS)} · ${sizeText(r.size)} · ${r.format.uppercase()} · ${r.model} 变调 %+d\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 857,
+"i": 0,
+"text": "\"停止\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 857,
+"i": 1,
+"text": "\"播放\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 858,
+"i": 0,
+"text": "\"无法分享：${it.message}\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 858,
+"i": 1,
+"text": "\"分享\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 859,
+"i": 0,
+"text": "\"保存到音乐\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 865,
+"i": 0,
+"text": "\"删除\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 896,
+"i": 0,
+"text": "\"实时变声（${modeName(c.runningMode)}）正在运行，停止后才能转换文件。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 901,
+"i": 0,
+"text": "\"停止实时变声\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 907,
+"i": 0,
+"text": "\"加载模型…\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 907,
+"i": 1,
+"text": "\"转换中 %d%%\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 912,
+"i": 0,
+"text": "\"已用 ${Converter.clock(elapsed)} · 剩余约 ${Converter.clock(elapsed * (1 - p) / p)}\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 913,
+"i": 0,
+"text": "\"已用 ${Converter.clock(elapsed)}\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 916,
+"i": 0,
+"text": "\"取消\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 922,
+"i": 0,
+"text": "\"基础模型未就绪\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 923,
+"i": 0,
+"text": "\"先在上面选择或导入模型\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 924,
+"i": 0,
+"text": "\"先选择音频文件\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 930,
+"i": 0,
+"text": "\"开始转换\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 945,
+"i": 0,
+"text": "\"转换完成\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 947,
+"i": 0,
+"text": "\"关闭\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 955,
+"i": 0,
+"text": "\"导入 RVC 模型\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 970,
+"i": 0,
+"text": "\"直接使用 RVC WebUI 导出的推理模型（weights/*.pth）和 added_*.index，无需转换。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 971,
+"i": 0,
+"text": "\"选择 .pth 文件\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 972,
+"i": 0,
+"text": "\"选择 .index 文件（可选）\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 975,
+"i": 0,
+"text": "\"没有模型文件？从在线模型库挑选，点一下就能下载导入。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 976,
+"i": 0,
+"text": "\"打开在线模型库\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 980,
+"i": 0,
+"text": "\"导入\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 981,
+"i": 0,
+"text": "\"取消\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 994,
+"i": 0,
+"text": "\"导入收到的模型\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1003,
+"i": 0,
+"text": "\"收到索引文件\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1006,
+"i": 0,
+"text": "\"${sh.index?.name}\\n选择要添加索引的模型（索引维度需与模型一致）：\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1007,
+"i": 0,
+"text": "\"还没有模型，请与 .pth 一起导入。\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1013,
+"i": 0,
+"text": "\", 替换现有索引\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1018,
+"i": 0,
+"text": "\"选择 .pth 一起导入\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1019,
+"i": 0,
+"text": "\"取消\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1040,
+"i": 0,
+"text": "\"无法打开链接：$url\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1053,
+"i": 0,
+"text": "\"更多信息\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1057,
+"i": 0,
+"text": "\"GitHub：给个 Star\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1058,
+"i": 0,
+"text": "\"B 站：关注我\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1059,
+"i": 0,
+"text": "\"原版 RVC 项目\""
+},
+{
+"file": "ui/MainActivity.kt",
+"line": 1061,
+"i": 0,
+"text": "\"版本 ${BuildConfig.VERSION_NAME}\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 55,
+"i": 0,
+"text": "\"%.1f万\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 87,
+"i": 0,
+"text": "\"加载失败：${it.message ?: it.javaClass.simpleName}\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 98,
+"i": 0,
+"text": "\"加载失败：${it.message ?: it.javaClass.simpleName}\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 119,
+"i": 0,
+"text": "\"关闭\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 119,
+"i": 1,
+"text": "\"‹ 返回\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 121,
+"i": 0,
+"text": "\"在线模型库\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 137,
+"i": 0,
+"text": "\"搜索角色、歌手（如 miku、原神）\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 141,
+"i": 0,
+"text": "\"搜索\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 144,
+"i": 0,
+"text": "\"来自魔搭社区（modelscope.cn），国内可直接访问。模型由社区上传，请遵守各模型的使用说明。\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 153,
+"i": 0,
+"text": "\"没有找到相关模型\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 153,
+"i": 1,
+"text": "\"这里没有模型文件\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 157,
+"i": 0,
+"text": "\"${r.id}  ·  下载 ${count(r.downloads)}\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 165,
+"i": 0,
+"text": "\"加载更多（共 $total 个）\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 174,
+"i": 0,
+"text": "\"  ·  含索引 ${mb(it.indexSize)}\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 174,
+"i": 1,
+"text": "\"  ·  无索引\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 175,
+"i": 0,
+"text": "\"下载\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 177,
+"i": 0,
+"text": "\"压缩包  \""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 177,
+"i": 1,
+"text": "\"下载\""
+},
+{
+"file": "ui/ModelLibrary.kt",
+"line": 194,
+"i": 0,
+"text": "\"重试\""
+}
+]

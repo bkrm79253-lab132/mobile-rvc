@@ -52,7 +52,7 @@ private fun mb(bytes: Long) = when {
     else -> "%.0f MB".format(bytes / 1048576.0).let { if (it == "0 MB") "<1 MB" else it }
 }
 
-private fun count(n: Int) = if (n >= 10000) "%.1f万".format(n / 10000.0) else n.toString()
+private fun count(n: Int) = if (n >= 10000) "%.1f ألف".format(n / 10000.0) else n.toString()
 
 /**
  * Browse RVC models on ModelScope and download one with a tap: search → repo → (folders) → model.
@@ -84,7 +84,7 @@ fun ModelLibraryDialog(onDismiss: () -> Unit) {
                 repos += p.repos.filter { r -> repos.none { it.id == r.id } }
                 total = p.total
             }
-            .onFailure { error = "加载失败：${it.message ?: it.javaClass.simpleName}" }
+            .onFailure { error = "فشل التحميل: ${it.message ?: it.javaClass.simpleName}" }
         loading = false
     }
     val folder = folders.lastOrNull() ?: ""
@@ -95,7 +95,7 @@ fun ModelLibraryDialog(onDismiss: () -> Unit) {
         error = null
         runCatching { withContext(Dispatchers.IO) { ModelScope.list(r, folder) } }
             .onSuccess { items = it }
-            .onFailure { error = "加载失败：${it.message ?: it.javaClass.simpleName}" }
+            .onFailure { error = "فشل التحميل: ${it.message ?: it.javaClass.simpleName}" }
         loading = false
     }
 
@@ -116,9 +116,9 @@ fun ModelLibraryDialog(onDismiss: () -> Unit) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = ::back) { Text(if (repo == null) "关闭" else "‹ 返回") }
+                    TextButton(onClick = ::back) { Text(if (repo == null) "إغلاق" else "رجوع ›") }
                     Text(
-                        repo?.let { r -> (listOf(r.title) + folders.map { it.substringAfterLast('/') }).joinToString(" / ") } ?: "在线模型库",
+                        repo?.let { r -> (listOf(r.title) + folders.map { it.substringAfterLast('/') }).joinToString(" / ") } ?: "مكتبة الأصوات",
                         Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -134,14 +134,14 @@ fun ModelLibraryDialog(onDismiss: () -> Unit) {
                         }
                         OutlinedTextField(
                             query, { query = it }, Modifier.weight(1f), singleLine = true,
-                            placeholder = { Text("搜索角色、歌手（如 miku、原神）") },
+                            placeholder = { Text("ابحث عن صوت (مثال: طفل، امرأة، رجل غليظ)") },
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             keyboardActions = KeyboardActions(onSearch = { submit() }),
                         )
-                        TextButton(onClick = submit) { Text("搜索") }
+                        TextButton(onClick = submit) { Text("بحث") }
                     }
                     Text(
-                        "来自魔搭社区（modelscope.cn），国内可直接访问。模型由社区上传，请遵守各模型的使用说明。",
+                        "من مجتمع ModelScope (modelscope.cn)، والأصوات يرفعها المستخدمون، فالتزم بشروط كل صوت.",
                         Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -150,11 +150,11 @@ fun ModelLibraryDialog(onDismiss: () -> Unit) {
                 Status(loading && (repo != null || repos.isEmpty()), error, empty = when {
                     repo == null -> !loading && error == null && repos.isEmpty()
                     else -> !loading && error == null && items?.isEmpty() == true
-                }, emptyText = if (repo == null) "没有找到相关模型" else "这里没有模型文件") { reload++ }
+                }, emptyText = if (repo == null) "لا توجد نتائج" else "لا توجد ملفات أصوات هنا") { reload++ }
                 LazyColumn(Modifier.fillMaxSize()) {
                     if (repo == null) {
                         items(repos, key = { it.id }) { r ->
-                            Row2(r.title, "${r.id}  ·  下载 ${count(r.downloads)}" + mb(r.size).let { if (it.isEmpty()) "" else "  ·  $it" }) {
+                            Row2(r.title, "${r.id}  ·  تنزيلات ${count(r.downloads)}" + mb(r.size).let { if (it.isEmpty()) "" else "  ·  $it" }) {
                                 repo = r
                                 folders.clear()
                             }
@@ -162,7 +162,7 @@ fun ModelLibraryDialog(onDismiss: () -> Unit) {
                         if (repos.isNotEmpty() && repos.size < total) item {
                             Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.Center) {
                                 if (loading) CircularProgressIndicator(Modifier.padding(4.dp))
-                                else TextButton(onClick = { page++ }) { Text("加载更多（共 $total 个）") }
+                                else TextButton(onClick = { page++ }) { Text("تحميل المزيد (الإجمالي $total)") }
                             }
                         }
                     } else {
@@ -171,10 +171,10 @@ fun ModelLibraryDialog(onDismiss: () -> Unit) {
                                 is ModelScope.Item.Folder -> Row2("📁  ${it.name}", null) { folders += it.path }
                                 is ModelScope.Item.Voice -> Row2(
                                     it.title,
-                                    it.name + "  " + mb(it.pthSize) + if (it.index != null) "  ·  含索引 ${mb(it.indexSize)}" else "  ·  无索引",
-                                    action = "下载", actionEnabled = c.busy == null,
+                                    it.name + "  " + mb(it.pthSize) + if (it.index != null) "  ·  مع الفهرس ${mb(it.indexSize)}" else "  ·  بلا فهرس",
+                                    action = "تنزيل", actionEnabled = c.busy == null,
                                 ) { download(it.title, it.pth, it.index) }
-                                is ModelScope.Item.Archive -> Row2(it.name.removeSuffix(".zip"), "压缩包  " + mb(it.size), action = "下载",
+                                is ModelScope.Item.Archive -> Row2(it.name.removeSuffix(".zip"), "ملف مضغوط  " + mb(it.size), action = "تنزيل",
                                     actionEnabled = c.busy == null) { download(it.name.removeSuffix(".zip"), it.path, null) }
                             }
                         }
@@ -191,7 +191,7 @@ private fun Status(loading: Boolean, error: String?, empty: Boolean, emptyText: 
         loading -> Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() }
         error != null -> Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            TextButton(onClick = onRetry) { Text("重试") }
+            TextButton(onClick = onRetry) { Text("إعادة المحاولة") }
         }
         empty -> Text(emptyText, Modifier.fillMaxWidth().padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

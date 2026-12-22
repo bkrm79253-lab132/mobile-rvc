@@ -37,12 +37,12 @@ object ShellBridge {
 
     val stateText: String
         get() = when {
-            backend == Backend.ROOT && RootBridge.state == RootBridge.State.CONNECTED -> "Root 已连接"
+            backend == Backend.ROOT && RootBridge.state == RootBridge.State.CONNECTED -> "Root متصل"
             backend == Backend.SHIZUKU && ShizukuBridge.state == ShizukuBridge.State.CONNECTED -> "Shizuku $shizukuText"
-            shizukuUsable -> "Shizuku 已授权"
-            RootBridge.state == RootBridge.State.CONNECTING -> "等待 Root 授权…"
-            RootBridge.state == RootBridge.State.AVAILABLE -> "使用 Root"
-            RootBridge.state == RootBridge.State.DENIED -> "Root 授权失败"
+            shizukuUsable -> "Shizuku مصرَّح"
+            RootBridge.state == RootBridge.State.CONNECTING -> "بانتظار صلاحية Root…"
+            RootBridge.state == RootBridge.State.AVAILABLE -> "باستخدام Root"
+            RootBridge.state == RootBridge.State.DENIED -> "فشل منح صلاحية Root"
             else -> "Shizuku $shizukuText"
         }
 
@@ -66,14 +66,14 @@ object ShellBridge {
                 backend = Backend.SHIZUKU
                 return it
             }
-            errors += "Shizuku 服务连接失败"
+            errors += "فشل الاتصال بخدمة Shizuku"
         }
         RootBridge.refresh()
         if (RootBridge.available) {
             connectRoot(ctx)?.let { return it }
             errors += "Root：${RootBridge.error}"
         }
-        if (errors.isEmpty()) errors += "需要 Shizuku 或 Root（Shizuku $shizukuText，未检测到 Root）"
+        if (errors.isEmpty()) errors += "يلزم Shizuku أو Root (Shizuku $shizukuText، ولا يوجد Root)"
         lastError = errors.joinToString("；")
         return null
     }

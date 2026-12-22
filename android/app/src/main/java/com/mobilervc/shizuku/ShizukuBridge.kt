@@ -31,10 +31,10 @@ object ShizukuBridge {
 
     val stateText: String
         get() = when (state) {
-            State.NOT_RUNNING -> "Shizuku 未运行"
-            State.NO_PERMISSION -> "未授权"
-            State.READY -> "已授权"
-            State.CONNECTED -> if (serviceUid == 0) "已连接 (root)" else "已连接 (shell)"
+            State.NOT_RUNNING -> "Shizuku لا يعمل"
+            State.NO_PERMISSION -> "غير مصرَّح"
+            State.READY -> "مصرَّح"
+            State.CONNECTED -> if (serviceUid == 0) "متصل (root)" else "متصل (shell)"
         }
 
     private fun args(ctx: Context) = Shizuku.UserServiceArgs(ComponentName(ctx.packageName, ShellAudioService::class.java.name))

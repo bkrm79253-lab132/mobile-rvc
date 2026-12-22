@@ -75,7 +75,7 @@ object Converter {
         // the extension says more than the track's MIME type (WAV and FLAC both decode as "audio/raw")
         val kind = name.substringAfterLast('.', "").takeIf { it.length in 2..5 }?.uppercase()
             ?: p.optString("mime").substringAfter('/')
-        val info = "$kind · ${p.optInt("sample_rate") / 1000.0} kHz · " + if (ch == 1) "单声道" else "$ch 声道"
+        val info = "$kind · ${p.optInt("sample_rate") / 1000.0} kHz · " + if (ch == 1) "أحادي القناة" else "$ch قنوات"
         return Input(f, name, p.optDouble("duration_s"), info)
     }
 
@@ -104,7 +104,7 @@ object Converter {
             val name = RvcController.store.displayName(uri)
             val tmp = File(app.cacheDir, "pick_" + System.nanoTime())
             app.contentResolver.openInputStream(uri)?.use { i -> tmp.outputStream().use { i.copyTo(it, 1 shl 20) } }
-                ?: throw IllegalStateException("无法打开 $name")
+                ?: throw IllegalStateException("تعذّر فتح $name")
             try {
                 adopt(tmp, name)
             } finally {
@@ -127,11 +127,11 @@ object Converter {
     /** Starts converting [input] with the current settings; null, or why it cannot start. */
     fun start(ctx: Context): String? {
         val c = RvcController
-        val inp = input ?: return "请先选择音频文件"
+        val inp = input ?: return "اختر ملف صوت أولًا"
         if (converting) return null
-        if (c.running) return "请先停止实时变声"
-        if (!c.assetsReady) return "基础模型未就绪"
-        val model = c.models.firstOrNull { it.id == c.settings.modelId } ?: return "请先选择或导入模型"
+        if (c.running) return "أوقف تغيير الصوت المباشر أولًا"
+        if (!c.assetsReady) return "النموذج الأساسي غير جاهز"
+        val model = c.models.firstOrNull { it.id == c.settings.modelId } ?: return "اختر صوتًا أو استورده أولًا"
         val s = c.settings
         converting = true
         progress = 0f
@@ -164,7 +164,7 @@ object Converter {
             }
         }
         try {
-            if (handle == 0L) throw IllegalStateException("基础模型未就绪")
+            if (handle == 0L) throw IllegalStateException("النموذج الأساسي غير جاهز")
             RvcController.realtimeModelsUnloaded()  // the native side frees them for the offline models
             poll.start()
             val r = JSONObject(
@@ -173,10 +173,10 @@ object Converter {
             )
             if (r.has("error")) {
                 val e = r.getString("error")
-                if (e != "cancelled") RvcController.message = "转换失败：$e"
+                if (e != "cancelled") RvcController.message = "فشل التحويل: $e"
                 return
             }
-            if (!part.renameTo(out)) throw IllegalStateException("无法保存 ${out.name}")
+            if (!part.renameTo(out)) throw IllegalStateException("تعذّر حفظ ${out.name}")
             File(out.path + ".json").writeText(
                 JSONObject().put("source", inp.name).put("model", model.name).put("pitch", s.convPitch).put("format", ext)
                     .put("duration_s", r.optDouble("duration_s")).put("created", System.currentTimeMillis())
@@ -187,7 +187,7 @@ object Converter {
             Log.i(TAG, "converted ${inp.name} -> ${out.name}: $r")
         } catch (t: Throwable) {
             Log.e(TAG, "convert", t)
-            RvcController.message = "转换失败：${t.message ?: t}"
+            RvcController.message = "فشل التحويل: ${t.message ?: t}"
         } finally {
             part.delete()
             RvcController.realtimeModelsUnloaded()
@@ -225,7 +225,7 @@ object Converter {
         val send = Intent(Intent.ACTION_SEND).setType(mime(r)).putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = android.content.ClipData.newRawUri(r.file.name, uri)
-        ctx.startActivity(Intent.createChooser(send, "分享 ${r.file.name}").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        ctx.startActivity(Intent.createChooser(send, "مشاركة ${r.file.name}").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
 
     /** Copies the result into the shared Music/RVC folder (no storage permission needed). */
@@ -239,7 +239,7 @@ object Converter {
                 put(MediaStore.Audio.Media.IS_PENDING, 1)
             }
             val collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            val uri = cr.insert(collection, values) ?: throw IllegalStateException("系统拒绝创建文件")
+            val uri = cr.insert(collection, values) ?: throw IllegalStateException("رفض النظام إنشاء الملف")
             try {
                 cr.openOutputStream(uri)!!.use { o -> r.file.inputStream().use { it.copyTo(o, 1 shl 20) } }
                 cr.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
@@ -250,10 +250,10 @@ object Converter {
             val shown = cr.query(uri, arrayOf(MediaStore.Audio.Media.DISPLAY_NAME), null, null, null)?.use {
                 if (it.moveToFirst()) it.getString(0) else null
             } ?: r.file.name
-            RvcController.message = "已保存到 音乐/RVC/$shown"
+            RvcController.message = "تم الحفظ في الموسيقى/RVC/$shown"
         } catch (t: Throwable) {
             Log.e(TAG, "save", t)
-            RvcController.message = "保存失败：${t.message ?: t}"
+            RvcController.message = "فشل الحفظ: ${t.message ?: t}"
         }
     }
 

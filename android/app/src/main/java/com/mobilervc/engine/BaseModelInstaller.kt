@@ -105,8 +105,8 @@ object BaseModelInstaller {
                 RvcController.baseModelsInstalled()
             } else {
                 val first = errors.firstOrNull { it is ModelDownloader.Cancelled } ?: errors.first()
-                RvcController.message = MirrorDownload.describe("基础模型", first) +
-                    if (errors.size < missing.size && first !is ModelDownloader.Cancelled) "\n（其余的已下载好）" else ""
+                RvcController.message = MirrorDownload.describe("النموذج الأساسي", first) +
+                    if (errors.size < missing.size && first !is ModelDownloader.Cancelled) "\n(الباقي تم تنزيله بالفعل)" else ""
             }
         }
     }
@@ -133,7 +133,7 @@ object BaseModelInstaller {
         val sha = e.getString("sha256")
         if (out.length() != e.getLong("size") || MirrorDownload.sha256(out) != sha) {
             out.delete()
-            throw IOException("$label 生成的文件校验失败")
+            throw IOException("فشل التحقق من الملف الذي أنشأه $label")
         }
         AssetInstaller.markBuilt(out, sha)
         ckFile.delete()
@@ -152,18 +152,18 @@ object BaseModelInstaller {
                     val zip = MirrorDownload(mirrors, zipSize, s.getString("sha256"), File(dlDir, s.getString("name") + ".part"))
                     zip.run({ cancel }, { done, src -> set(label, Item.Downloading(done, zipSize, src)) }) { set(label, Item.Building) }
                     ZipFile(zip.part).use { z ->
-                        val entry = z.getEntry(s.getString("entry")) ?: throw IOException("安装包里没有 ${s.getString("entry")}")
+                        val entry = z.getEntry(s.getString("entry")) ?: throw IOException("لا يوجد في الحزمة ${s.getString("entry")}")
                         z.getInputStream(entry).use { input -> dst.outputStream().use { input.copyTo(it, 1 shl 20) } }
                     }
                     zip.part.delete()
                     if (dst.length() != size || MirrorDownload.sha256(dst) != ck.getString("sha256")) {
                         dst.delete()
-                        throw IOException("$label：安装包里的文件校验失败")
+                        throw IOException("$label: فشل التحقق من ملف داخل الحزمة")
                     }
                 } else {
                     val d = MirrorDownload(mirrors, size, ck.getString("sha256"), File(dlDir, dst.name + ".part"))
                     d.run({ cancel }, { done, src -> set(label, Item.Downloading(done, size, src)) }) { set(label, Item.Building) }
-                    if (!d.part.renameTo(dst)) throw IOException("无法保存 ${dst.name}")
+                    if (!d.part.renameTo(dst)) throw IOException("تعذّر حفظ ${dst.name}")
                 }
                 return
             } catch (c: ModelDownloader.Cancelled) {
@@ -173,6 +173,6 @@ object BaseModelInstaller {
                 last = t
             }
         }
-        throw last ?: IOException("$label 下载失败")
+        throw last ?: IOException("فشل تنزيل $label")
     }
 }

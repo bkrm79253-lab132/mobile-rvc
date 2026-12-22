@@ -7,12 +7,12 @@ import org.json.JSONObject
 /** Compute backend choices exposed in the UI (native names understood by the engine). */
 enum class Backend(val id: String, val label: String, val short: String) {
     CPU("cpu", "CPU (ONNX Runtime)", "CPU"),
-    NATIVE("native", "CPU 原生 NEON", "NEON"),
+    NATIVE("native", "CPU أصلي NEON", "NEON"),
     XNNPACK("xnnpack", "CPU XNNPACK", "XNNPACK"),
     GPU("webgpu", "GPU (WebGPU/Vulkan)", "GPU"),
     NNAPI("nnapi", "NNAPI (GPU/NPU)", "NNAPI"),
-    QNN_HTP("qnn_htp", "NPU 骁龙 HTP (QNN)", "NPU"),
-    QNN_GPU("qnn_gpu", "GPU 骁龙 Adreno (QNN)", "GPU");
+    QNN_HTP("qnn_htp", "NPU سنابدراجون HTP (QNN)", "NPU"),
+    QNN_GPU("qnn_gpu", "GPU سنابدراجون Adreno (QNN)", "GPU");
 
     companion object {
         fun of(id: String) = entries.firstOrNull { it.id == id } ?: CPU
@@ -47,13 +47,13 @@ data class Settings(
     val fp16: Boolean = true,
     val threads: Int = 0,          // 0 = number of big cores
     val phaseLock: Boolean = false, // experimental (RVC restarts the sine phase every block)
-    val f0Method: String = "fcpe",  // 音高算法: "fcpe" | "pm" | "harvest" | "rmvpe" (RMVPE: downloaded)
+    val f0Method: String = "fcpe",  // خوارزمية النغمة: "fcpe" | "pm" | "harvest" | "rmvpe" (RMVPE: downloaded)
     val sid: Int = 0,
     // audio
     val mode: AudioMode = AudioMode.LOCAL,
     val monitor: Boolean = true,   // play converted voice locally
     val outputGain: Float = 1f,
-    val passthrough: Boolean = false, // RVC "输入监听"
+    val passthrough: Boolean = false, // RVC "مراقبة الإدخال"
     // virtual mic: a faint noise floor instead of digital silence (apps abort "dead" recordings)
     val comfortNoise: Boolean = true,
     val comfortNoiseDb: Float = -60f, // dBFS RMS

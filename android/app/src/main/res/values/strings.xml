@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">rvc手机版</string>
-    <string name="channel_name">实时变声</string>
-    <string name="notif_title">RVC 实时变声运行中</string>
-    <string name="notif_text">点击返回应用调整参数</string>
-    <string name="stop">停止</string>
-    <string name="import_target">导入到 rvc手机版</string>
-    <string name="convert_target">用 rvc手机版 变声</string>
-    <string name="convert_channel">文件转换</string>
-    <string name="convert_running">正在转换音频</string>
-    <string name="convert_done">转换完成</string>
-    <string name="cancel">取消</string>
-    <string name="a11y_label">RVC 虚拟麦克风</string>
-    <string name="a11y_description">让变声采集与微信、QQ 等应用的录音同时进行（不读取屏幕内容，不执行任何操作）。</string>
+    <string name="app_name">صوتي</string>
+    <string name="channel_name">تغيير الصوت المباشر</string>
+    <string name="notif_title">صوتي يعمل الآن</string>
+    <string name="notif_text">اضغط للعودة إلى التطبيق وضبط الإعدادات</string>
+    <string name="stop">إيقاف</string>
+    <string name="import_target">استيراد إلى صوتي</string>
+    <string name="convert_target">تغيير الصوت بصوتي</string>
+    <string name="convert_channel">تحويل ملف</string>
+    <string name="convert_running">جارٍ تحويل الصوت</string>
+    <string name="convert_done">تم التحويل</string>
+    <string name="cancel">إلغاء</string>
+    <string name="a11y_label">ميكروفون صوتي الافتراضي</string>
+    <string name="a11y_description">يجعل الصوت المتغيّر يعمل مع تسجيل التطبيقات الأخرى في نفس الوقت (لا يقرأ محتوى الشاشة ولا ينفّذ أي إجراء).</string>
 </resources>

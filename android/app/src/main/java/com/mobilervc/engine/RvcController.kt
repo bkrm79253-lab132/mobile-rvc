@@ -98,7 +98,7 @@ object RvcController {
             }
         } catch (t: Throwable) {
             Log.e(TAG, "asset install", t)
-            message = "基础模型安装失败: ${t.message}"
+            message = "فشل تثبيت النموذج الأساسي: ${t.message}"
         } finally {
             installProgress = null
         }
@@ -110,17 +110,17 @@ object RvcController {
     /** [BaseModelInstaller] built the lite APK's missing weights. */
     internal fun baseModelsInstalled() = worker.execute {
         installAssets()
-        if (assetsReady) message = "基础模型已下载，可以开始使用了"
+        if (assetsReady) message = "تم تنزيل النموذج الأساسي، يمكنك البدء الآن"
     }
 
     fun importBasePack(open: () -> java.io.InputStream) = worker.execute {
-        busy = "导入基础模型包…"
+        busy = "استيراد حزمة النموذج الأساسي…"
         try {
             open().use { AssetInstaller.installZip(app, it) }
             installAssets()
-            message = "基础模型包已导入"
+            message = "تم استيراد حزمة النموذج الأساسي"
         } catch (t: Throwable) {
-            message = "导入失败: ${t.message}"
+            message = "فشل الاستيراد: ${t.message}"
         } finally {
             busy = null
         }
@@ -158,7 +158,7 @@ object RvcController {
 
     /** Copies the files right away: URI grants from the sending app are only temporary. */
     fun receiveShared(uris: List<android.net.Uri>) = worker.execute {
-        busy = "接收文件…"
+        busy = "استلام الملف…"
         try {
             val dir = incomingDir.apply { deleteRecursively(); mkdirs() }
             var pth: java.io.File? = null
@@ -170,12 +170,12 @@ object RvcController {
                 val name = runCatching { store.displayName(u) }.getOrDefault("file").substringAfterLast('/').ifBlank { "file" }
                 val f = java.io.File(dir, name)
                 app.contentResolver.openInputStream(u)?.use { i -> f.outputStream().use { i.copyTo(it, 1 shl 20) } }
-                    ?: throw IllegalStateException("无法打开 $name")
+                    ?: throw IllegalStateException("تعذّر فتح $name")
                 when (ModelStore.kindOf(f, name)) {
                     ModelStore.Kind.PTH -> pth = f
                     ModelStore.Kind.INDEX -> idx = f
                     ModelStore.Kind.OTHER -> {
-                        val cannot = if (audio == null) Converter.probe(f) else "一次只转换一个音频"
+                        val cannot = if (audio == null) Converter.probe(f) else "حوّل ملفًا واحدًا في كل مرة"
                         if (cannot == null) audio = f to name
                         else {
                             why = why ?: cannot
@@ -193,12 +193,12 @@ object RvcController {
             when {
                 pth == null && idx == null && audio == null -> message =
                     if (rejected.size == 1 && why != null) "${rejected[0]}：$why"
-                    else "无法使用：${rejected.joinToString()}\n可以打开音频 / 视频文件来变声，或导入 RVC 导出的 .pth 模型和 added_*.index 索引。"
-                rejected.isNotEmpty() -> message = "已忽略：${rejected.joinToString()}" + (why?.let { "\n$it" } ?: "")
+                    else "غير مدعوم: ${rejected.joinToString()}\nافتح ملف صوت أو فيديو لتغيير الصوت، أو استورد نموذج .pth الذي يصدّره RVC مع فهرس added_*.index."
+                rejected.isNotEmpty() -> message = "تم تجاهل: ${rejected.joinToString()}" + (why?.let { "\n$it" } ?: "")
             }
         } catch (t: Throwable) {
             Log.e(TAG, "receiveShared", t)
-            message = "读取分享的文件失败: ${t.message}"
+            message = "فشل قراءة الملف المُشارَك: ${t.message}"
         } finally {
             busy = null
         }
@@ -211,14 +211,14 @@ object RvcController {
     }
 
     fun importModel(pth: android.net.Uri, index: android.net.Uri?) = worker.execute {
-        busy = "导入模型…"
+        busy = "استيراد صوت…"
         try {
             val m = store.import(pth, index)
             models = store.list()
             update { it.copy(modelId = m.id) }
-            message = "已导入 ${m.name} (${m.version}, ${m.sampleRate / 1000}k${if (m.hasIndex) ", 含索引" else ""})"
+            message = "تم استيراد ${m.name} (${m.version}, ${m.sampleRate / 1000}k${if (m.hasIndex) "، مع الفهرس" else ""})"
         } catch (t: Throwable) {
-            message = "导入失败: ${t.message}"
+            message = "فشل الاستيراد: ${t.message}"
         } finally {
             busy = null
             incomingDir.deleteRecursively()
@@ -240,44 +240,44 @@ object RvcController {
      * optional index, or a .zip holding both ([pthUrl] then points at the zip).
      */
     fun downloadModel(title: String, pthUrl: String, indexUrl: String?) = worker.execute {
-        busy = "连接中…"
+        busy = "جارٍ الاتصال…"
         downloading = true
         cancelDownload = false
         try {
             val dir = incomingDir.apply { deleteRecursively(); mkdirs() }
             fun fetch(url: String) = ModelDownloader.download(url, dir, null, { name, done, total ->
-                busy = if (total > 0) "下载 %s  %.1f / %.1f MB（%d%%）".format(name, done / 1048576.0, total / 1048576.0, done * 100 / total)
-                else "下载 %s  %.1f MB".format(name, done / 1048576.0)
+                busy = if (total > 0) "تنزيل %s  %.1f / %.1f م.ب (%d%%)".format(name, done / 1048576.0, total / 1048576.0, done * 100 / total)
+                else "تنزيل %s  %.1f م.ب".format(name, done / 1048576.0)
             }) { cancelDownload }
             var pth = fetch(pthUrl)
             var idx = indexUrl?.let { fetch(it) }
             if (ModelDownloader.isModelArchive(pth)) {
-                busy = "解压 ${pth.name}…"
+                busy = "فك ضغط ${pth.name}…"
                 val (p, i) = ModelDownloader.extract(pth, dir) { cancelDownload }
                 pth.delete()
-                pth = p ?: throw IllegalArgumentException("压缩包里没有 .pth 模型")
+                pth = p ?: throw IllegalArgumentException("لا يوجد نموذج .pth في الحزمة")
                 if (idx == null) idx = i
             }
             downloading = false
-            busy = "导入模型…"
+            busy = "استيراد صوت…"
             val m = store.import(android.net.Uri.fromFile(pth), null, title)
             // a mismatched index (model sites have v2 indexes next to v1 models) shouldn't cost the model
             val idxError = idx?.let { f ->
-                busy = "转换索引…"
+                busy = "تحويل الفهرس…"
                 runCatching { store.attachIndex(m, android.net.Uri.fromFile(f)) }.exceptionOrNull()
             }
             models = store.list()
             val done = models.firstOrNull { it.id == m.id } ?: m
             update { it.copy(modelId = done.id) }
-            message = "已下载并导入 ${done.name} (${done.version}, ${done.sampleRate / 1000}k${if (done.hasIndex) ", 含索引" else ""})" +
-                (idxError?.let { "\n索引未能使用：${it.message}" } ?: "")
+            message = "تم التنزيل والاستيراد ${done.name} (${done.version}, ${done.sampleRate / 1000}k${if (done.hasIndex) "، مع الفهرس" else ""})" +
+                (idxError?.let { "\nتعذّر استخدام الفهرس: ${it.message}" } ?: "")
         } catch (t: Throwable) {
             Log.e(TAG, "downloadModel", t)
             message = when (t) {
-                is ModelDownloader.Cancelled -> "下载已取消"
-                is java.net.UnknownHostException, is java.net.ConnectException -> "下载失败：无法连接服务器，请检查网络"
-                is java.net.SocketTimeoutException -> "下载失败：连接超时，请稍后重试"
-                else -> "下载失败: ${t.message}"
+                is ModelDownloader.Cancelled -> "تم إلغاء التنزيل"
+                is java.net.UnknownHostException, is java.net.ConnectException -> "فشل التنزيل: تعذّر الاتصال بالخادم، تحقق من الشبكة"
+                is java.net.SocketTimeoutException -> "فشل التنزيل: انتهت مهلة الاتصال، حاول لاحقًا"
+                else -> "فشل التنزيل: ${t.message}"
             }
         } finally {
             downloading = false
@@ -287,14 +287,14 @@ object RvcController {
     }
 
     fun attachIndex(model: VoiceModel, index: android.net.Uri) = worker.execute {
-        busy = "转换索引…"
+        busy = "تحويل الفهرس…"
         try {
             store.attachIndex(model, index)
             models = store.list()
             loadedKey = null
-            message = "索引已添加到 ${model.name}"
+            message = "تمت إضافة الفهرس إلى ${model.name}"
         } catch (t: Throwable) {
-            message = "索引导入失败: ${t.message}"
+            message = "فشل استيراد الفهرس: ${t.message}"
         } finally {
             busy = null
             incomingDir.deleteRecursively()
@@ -312,13 +312,13 @@ object RvcController {
 
     /** Loads the selected model if the model or performance settings changed. Returns error or null. */
     private fun ensureLoaded(): String? {
-        if (handle == 0L) return "基础模型未就绪"
+        if (handle == 0L) return "النموذج الأساسي غير جاهز"
         val s = settings
-        val model = models.firstOrNull { it.id == s.modelId } ?: return "请先选择/导入模型"
+        val model = models.firstOrNull { it.id == s.modelId } ?: return "اختر أو استورد صوتًا أولًا"
         val cfg = s.engineConfig(app, device)
         val key = model.id + cfg.toString()
         if (key == loadedKey) return null
-        busy = "加载模型（首次使用加速器时需编译，可能较慢）…"
+        busy = "تحميل الصوت (أول مرة مع المسرّع تستغرق وقتًا أطول)…"
         val r = JSONObject(Native.load(handle, model.dir.absolutePath, cfg.toString()))
         busy = null
         if (r.has("error")) {
@@ -355,7 +355,7 @@ object RvcController {
     }
 
     private fun startBlocking(): String? {
-        if (Converter.converting) return "正在转换文件，请等它完成或取消"
+        if (Converter.converting) return "جارٍ تحويل ملف، انتظر حتى ينتهي أو ألغِه"
         stopBlocking()
         ensureLoaded()?.let { return it }
         val s = settings
@@ -371,12 +371,12 @@ object RvcController {
             opts.put("local_input", true).put("local_output", true)
             r = JSONObject(Native.start(handle, opts.toString(), -1, -1))
         } else {
-            val shell = ShellBridge.connect(app) ?: return "无法启动虚拟麦克风服务：${ShellBridge.lastError}"
+            val shell = ShellBridge.connect(app) ?: return "تعذّر تشغيل خدمة الميكروفون الافتراضي: ${ShellBridge.lastError}"
             // voice messages need this app's capture to count as accessibility capture
             val a11y = "${app.packageName}/${com.mobilervc.service.MicAccessibilityService::class.java.name}"
             runCatching { shell.ensureAccessibility(a11y) }
-            val cap = Native.createPipe() ?: return "pipe 创建失败"
-            val play = Native.createPipe() ?: return "pipe 创建失败"
+            val cap = Native.createPipe() ?: return "فشل إنشاء قناة الصوت (pipe)"
+            val play = Native.createPipe() ?: return "فشل إنشاء قناة الصوت (pipe)"
             val capW = ParcelFileDescriptor.adoptFd(cap[1])
             val playR = ParcelFileDescriptor.adoptFd(play[0])
             val shellCfg = JSONObject()
@@ -404,7 +404,7 @@ object RvcController {
             }
             if (sr.has("error")) {
                 Native.stop(handle)
-                return "${ShellBridge.name} 端启动失败: ${sr.getString("error")}"
+                return "فشل تشغيل جهة ${ShellBridge.name}: ${sr.getString("error")}"
             }
             activeShell = shell
             captureMode = 0
@@ -433,15 +433,15 @@ object RvcController {
             val now = android.os.SystemClock.elapsedRealtime()
             if (now - shellRestartedAt < 15_000) {  // dies again right away: do not loop
                 stopBlocking()
-                message = "${ShellBridge.name} 端服务反复退出，变声已停止。" +
-                    (if (ShellBridge.backend == ShellBridge.Backend.ROOT) "请检查 Root 授权" else "请检查 Shizuku 是否在运行") +
-                    "，以及系统是否在清理后台。"
+                message = "خدمة ${ShellBridge.name} تخرج بشكل متكرر، تم إيقاف تغيير الصوت." +
+                    (if (ShellBridge.backend == ShellBridge.Backend.ROOT) "تحقق من صلاحية Root" else "تحقق من أن Shizuku يعمل") +
+                    "، وأن النظام لا يغلق التطبيقات في الخلفية."
                 return@execute
             }
             shellRestartedAt = now
             Log.w(TAG, "shell service died, restarting the virtual microphone")
             val err = runCatching { startBlocking() }.getOrElse { it.message ?: it.toString() }
-            if (err != null) message = "${ShellBridge.name} 端服务已退出，重新启动失败：$err"
+            if (err != null) message = "توقفت خدمة ${ShellBridge.name}، وفشلت إعادة التشغيل: $err"
         }
     }
 
@@ -474,24 +474,24 @@ object RvcController {
 
     fun bench() = worker.execute {
         if (running || Converter.converting) {
-            message = if (running) "请先停止实时变声" else "正在转换文件，请等它完成或取消"
+            message = if (running) "أوقف تغيير الصوت المباشر أولًا" else "جارٍ تحويل ملف، انتظر حتى ينتهي أو ألغِه"
             return@execute
         }
         ensureLoaded()?.let {
             message = it
             return@execute
         }
-        busy = "性能测试中…"
+        busy = "جارٍ اختبار الأداء…"
         val r = JSONObject(Native.bench(handle, 20))
         busy = null
         benchResult = if (r.has("error")) r.getString("error") else {
             val be = r.optJSONObject("engine")?.optJSONObject("backends")
-            "每块 %.0f ms：平均 %.1f ms，最慢 %.1f ms，实时率 %.2f\nHuBERT %.1f · 音高 %.1f · 检索 %.1f · 编码 %.1f · flow %.1f · 声码器 %.1f · 后处理 %.1f\n后端：%s · %d 线程 · 性能提示 %s".format(
+            "لكل مقطع %.0f م.ث: المتوسط %.1f م.ث، الأبطأ %.1f م.ث، معدل الزمن الحقيقي %.2f\nHuBERT %.1f · النغمة %.1f · الاسترجاع %.1f · الترميز %.1f · flow %.1f · المُصوّت %.1f · المعالجة اللاحقة %.1f\nالواجهة الخلفية: %s · %d مسار · ملاحظة الأداء %s".format(
                 r.getDouble("block_ms"), r.getDouble("avg_ms"), r.getDouble("worst_ms"), r.getDouble("rtf"),
                 r.getDouble("hubert_ms"), r.optDouble("f0_ms", 0.0), r.optDouble("index_ms", 0.0), r.optDouble("enc_ms", 0.0),
                 r.optDouble("flow_ms", 0.0), r.getDouble("dec_ms"), r.optDouble("post_ms", 0.0),
                 be?.toString() ?: "-", r.optInt("threads", 0),
-                r.optInt("adpf_threads", 0).let { if (it > 0) "$it 线程" else "不可用" },
+                r.optInt("adpf_threads", 0).let { if (it > 0) "$it مسار" else "غير متاح" },
             )
         }
     }

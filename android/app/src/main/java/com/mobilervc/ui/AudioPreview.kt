@@ -37,7 +37,7 @@ object AudioPreview {
             playing = f
         } catch (t: Throwable) {
             stop()
-            RvcController.message = "无法播放：${t.message ?: t}"
+            RvcController.message = "تعذّر التشغيل: ${t.message ?: t}"
         }
     }
 

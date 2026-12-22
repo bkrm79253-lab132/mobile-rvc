@@ -23,10 +23,10 @@ object RmvpeInstaller {
 
     /** Same file (same SHA-256) everywhere; tried in this order. */
     private val SOURCES = listOf(
-        "魔搭社区" to "https://www.modelscope.cn/models/NaClNeZn/RVC-Basic-Model/resolve/master/assets/rmvpe/rmvpe.pt",
-        "魔搭社区（镜像 2）" to "https://www.modelscope.cn/models/weizuo/rvc-model/resolve/master/assets/rmvpe/rmvpe.pt",
-        "魔搭社区（镜像 3）" to "https://www.modelscope.cn/models/AIDub/RVC/resolve/master/assets/rmvpe/rmvpe.pt",
-        "魔搭社区（镜像 4）" to "https://www.modelscope.cn/models/jaman21/rmvpe/resolve/master/rmvpe.pt",
+        "ModelScope" to "https://www.modelscope.cn/models/NaClNeZn/RVC-Basic-Model/resolve/master/assets/rmvpe/rmvpe.pt",
+        "ModelScope (مرآة 2)" to "https://www.modelscope.cn/models/weizuo/rvc-model/resolve/master/assets/rmvpe/rmvpe.pt",
+        "ModelScope (مرآة 3)" to "https://www.modelscope.cn/models/AIDub/RVC/resolve/master/assets/rmvpe/rmvpe.pt",
+        "ModelScope (مرآة 4)" to "https://www.modelscope.cn/models/jaman21/rmvpe/resolve/master/rmvpe.pt",
         "HuggingFace" to "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt",
     )
 
@@ -43,7 +43,7 @@ object RmvpeInstaller {
     private val io = Executors.newSingleThreadExecutor()
     @Volatile private var cancel = false
 
-    var state by mutableStateOf<State>(State.Absent("RMVPE 模型还没有下载"))
+    var state by mutableStateOf<State>(State.Absent("نموذج RMVPE غير منزَّل بعد"))
         private set
 
     fun dir(ctx: Context) = File(ctx.filesDir, "rmvpe")
@@ -81,7 +81,7 @@ object RmvpeInstaller {
                 if (r.has("error")) throw IOException(r.getString("error"))
                 part().delete()
                 state = check()
-                RvcController.message = if (state == State.Ready) "RMVPE 已安装" else (state as? State.Absent)?.reason
+                RvcController.message = if (state == State.Ready) "تم تثبيت RMVPE" else (state as? State.Absent)?.reason
             } catch (t: Throwable) {
                 Log.e(TAG, "download", t)
                 state = check()

@@ -26,7 +26,7 @@ class MirrorDownload(
         verifying()
         if (sha256(part) != sha256) {
             part.delete()
-            throw IOException("文件校验失败，请重新下载")
+            throw IOException("فشل التحقق من الملف، نزّله مرة أخرى")
         }
     }
 
@@ -49,7 +49,7 @@ class MirrorDownload(
                 }
             }
         }
-        throw last ?: IOException("下载不完整")
+        throw last ?: IOException("التنزيل غير مكتمل")
     }
 
     private fun fetchFrom(name: String, url: String, cancelled: () -> Boolean, progress: (Long, String) -> Unit, leaveIfSlow: Boolean) {
@@ -60,7 +60,7 @@ class MirrorDownload(
             val resumed = conn.responseCode == 206
             if (!resumed) have = 0  // whole file from the start
             val total = if (conn.contentLengthLong > 0) conn.contentLengthLong + have else -1L
-            if (total > 0 && total != size) throw IOException("$name 上的文件大小不对（$total 字节）")
+            if (total > 0 && total != size) throw IOException("حجم الملف على $name غير صحيح ($total بايت)")
             part.parentFile?.mkdirs()
             conn.inputStream.use { input ->
                 FileOutputStream(part, resumed).use { out ->
@@ -77,7 +77,7 @@ class MirrorDownload(
                         windowBytes += n
                         val secs = (System.nanoTime() - windowStart) / 1e9
                         if (secs >= SLOW_WINDOW_S) {
-                            if (leaveIfSlow && windowBytes / secs < SLOW_BYTES_PER_S) throw IOException("$name 太慢，换下一个")
+                            if (leaveIfSlow && windowBytes / secs < SLOW_BYTES_PER_S) throw IOException("$name بطيء جدًا، سنجرّب مصدرًا آخر")
                             windowStart = System.nanoTime()
                             windowBytes = 0
                         }
@@ -111,14 +111,14 @@ class MirrorDownload(
             return md.digest().joinToString("") { "%02x".format(it) }
         }
 
-        /** User-facing reason for a failed download of [what] ("RMVPE", "基础模型"). */
+        /** User-facing reason for a failed download of [what] ("RMVPE", "النموذج الأساسي"). */
         fun describe(what: String, t: Throwable): String {
             val w = if (what.first().code < 128) " $what " else what  // spaces around Latin names only
             return when (t) {
-                is ModelDownloader.Cancelled -> "已暂停下载${w.trimEnd()}（已下载的部分会保留，下次接着下）"
-                is java.net.UnknownHostException, is java.net.ConnectException -> "${w.trimStart()}下载失败：无法连接服务器，请检查网络"
-                is java.net.SocketTimeoutException -> "${w.trimStart()}下载失败：连接超时，请稍后重试"
-                else -> "${w.trimStart()}下载失败：${t.message ?: t}"
+                is ModelDownloader.Cancelled -> "تم إيقاف التنزيل مؤقتًا${w.trimEnd()} (الجزء المنزَّل محفوظ ويكمل من حيث توقف)"
+                is java.net.UnknownHostException, is java.net.ConnectException -> "${w.trimStart()}فشل التنزيل: تعذّر الاتصال بالخادم، تحقق من الشبكة"
+                is java.net.SocketTimeoutException -> "${w.trimStart()}فشل التنزيل: انتهت مهلة الاتصال، حاول لاحقًا"
+                else -> "${w.trimStart()}فشل التنزيل: ${t.message ?: t}"
             }
         }
     }
