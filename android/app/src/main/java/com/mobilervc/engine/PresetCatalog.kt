@@ -42,27 +42,36 @@ object PresetCatalog {
         if (loaded || loading) return
         loading = true
         error = null
-        runCatching {
+        try {
             val text = ModelDownloader.open(MANIFEST_URL).inputStream().bufferedReader().use { it.readText() }
-            val arr = JSONObject(text).optJSONArray("voices") ?: return@runCatching
-            presets = (0 until arr.length()).mapNotNull { i ->
-                val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                val id = o.optString("id")
-                val pth = o.optString("pth_url")
-                if (id.isBlank() || pth.isBlank()) return@mapNotNull null
-                val name = o.optString("name").takeIf { it.isNotBlank() } ?: id
-                Preset(
-                    id = id,
-                    name = name,
-                    note = o.optString("note"),
-                    megabytes = o.optDouble("size_mb", 0.0),
-                    pthUrl = pth,
-                    indexUrl = o.optString("index_url").takeIf { it.isNotBlank() },
-                )
+            val arr = JSONObject(text).optJSONArray("voices")
+            val list = ArrayList<Preset>()
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val id = o.optString("id")
+                    val pth = o.optString("pth_url")
+                    if (id.isBlank() || pth.isBlank()) continue
+                    val name = o.optString("name").takeIf { it.isNotBlank() } ?: id
+                    list.add(
+                        Preset(
+                            id = id,
+                            name = name,
+                            note = o.optString("note"),
+                            megabytes = o.optDouble("size_mb", 0.0),
+                            pthUrl = pth,
+                            indexUrl = o.optString("index_url").takeIf { it.isNotBlank() },
+                        ),
+                    )
+                }
             }
+            presets = list
             loaded = true
-        }.onFailure { error = "تعذّر تحميل قائمة الأصوات: ${it.message ?: it}" }
-        loading = false
+        } catch (t: Throwable) {
+            error = "تعذّر تحميل قائمة الأصوات: ${t.message ?: t}"
+        } finally {
+            loading = false
+        }
     }
 
     /** Downloads [preset] and imports it; returns an error text or null. Blocking: call from a worker. */
