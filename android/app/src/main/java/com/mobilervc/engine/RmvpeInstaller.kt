@@ -23,11 +23,11 @@ object RmvpeInstaller {
 
     /** Same file (same SHA-256) everywhere; tried in this order. */
     private val SOURCES = listOf(
-        "ModelScope" to "https://www.modelscope.cn/models/NaClNeZn/RVC-Basic-Model/resolve/master/assets/rmvpe/rmvpe.pt",
-        "ModelScope (مرآة 2)" to "https://www.modelscope.cn/models/weizuo/rvc-model/resolve/master/assets/rmvpe/rmvpe.pt",
-        "ModelScope (مرآة 3)" to "https://www.modelscope.cn/models/AIDub/RVC/resolve/master/assets/rmvpe/rmvpe.pt",
-        "ModelScope (مرآة 4)" to "https://www.modelscope.cn/models/jaman21/rmvpe/resolve/master/rmvpe.pt",
-        "HuggingFace" to "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt",
+        "الموقع الأول" to "https://www.modelscope.cn/models/NaClNeZn/RVC-Basic-Model/resolve/master/assets/rmvpe/rmvpe.pt",
+        "الموقع التاني" to "https://www.modelscope.cn/models/weizuo/rvc-model/resolve/master/assets/rmvpe/rmvpe.pt",
+        "الموقع التالت" to "https://www.modelscope.cn/models/AIDub/RVC/resolve/master/assets/rmvpe/rmvpe.pt",
+        "الموقع الرابع" to "https://www.modelscope.cn/models/jaman21/rmvpe/resolve/master/rmvpe.pt",
+        "الموقع الخامس" to "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt",
     )
 
     sealed class State {

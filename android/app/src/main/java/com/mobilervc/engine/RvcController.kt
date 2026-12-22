@@ -283,45 +283,46 @@ object RvcController {
      * Downloads a model picked in the online library and imports it as [title]: a .pth with its
      * optional index, or a .zip holding both ([pthUrl] then points at the zip).
      */
-    fun downloadModel(title: String, pthUrl: String, indexUrl: String?) = worker.execute {
-        busy = "جارٍ الاتصال…"
+    fun downloadModel(title: String, pthUrl: String, indexUrl: String?, pitch: Float = 0f) = worker.execute {
+        busy = "بندوّر على الصوت…"
         downloading = true
         cancelDownload = false
         try {
             val dir = incomingDir.apply { deleteRecursively(); mkdirs() }
             fun fetch(url: String) = ModelDownloader.download(url, dir, null, { name, done, total ->
-                busy = if (total > 0) "تنزيل %s  %.1f / %.1f م.ب (%d%%)".format(name, done / 1048576.0, total / 1048576.0, done * 100 / total)
-                else "تنزيل %s  %.1f م.ب".format(name, done / 1048576.0)
+                busy = if (total > 0) "بينزل الصوت… %.0f من %.0f ميجا".format(done / 1048576.0, total / 1048576.0)
+                else "بينزل الصوت… %.0f ميجا".format(done / 1048576.0)
             }) { cancelDownload }
             var pth = fetch(pthUrl)
             var idx = indexUrl?.let { fetch(it) }
             if (ModelDownloader.isModelArchive(pth)) {
-                busy = "فك ضغط ${pth.name}…"
+                busy = "بنجهّز الملف…"
                 val (p, i) = ModelDownloader.extract(pth, dir) { cancelDownload }
                 pth.delete()
                 pth = p ?: throw IllegalArgumentException("لا يوجد نموذج .pth في الحزمة")
                 if (idx == null) idx = i
             }
             downloading = false
-            busy = "استيراد صوت…"
+            busy = "بنجهّز الصوت…"
             val m = store.import(android.net.Uri.fromFile(pth), null, title)
             // a mismatched index (model sites have v2 indexes next to v1 models) shouldn't cost the model
             val idxError = idx?.let { f ->
-                busy = "تحويل الفهرس…"
+                busy = "بنجهّز الصوت…"
                 runCatching { store.attachIndex(m, android.net.Uri.fromFile(f)) }.exceptionOrNull()
             }
             models = store.list()
             val done = models.firstOrNull { it.id == m.id } ?: m
             update { it.copy(modelId = done.id) }
-            message = "تم التنزيل والاستيراد ${done.name} (${done.version}, ${done.sampleRate / 1000}k${if (done.hasIndex) "، مع الفهرس" else ""})" +
-                (idxError?.let { "\nتعذّر استخدام الفهرس: ${it.message}" } ?: "")
+            if (pitch != 0f) update { it.copy(pitch = pitch) }
+            message = "الصوت ${done.name} جاهز، وهتلاقيه في القائمة." +
+                (idxError?.let { "\nالصوت اشتغل، بس ملف المساعدة اللي جانبه مش اتعرف عليه." } ?: "")
         } catch (t: Throwable) {
             Log.e(TAG, "downloadModel", t)
             message = when (t) {
-                is ModelDownloader.Cancelled -> "تم إلغاء التنزيل"
-                is java.net.UnknownHostException, is java.net.ConnectException -> "فشل التنزيل: تعذّر الاتصال بالخادم، تحقق من الشبكة"
-                is java.net.SocketTimeoutException -> "فشل التنزيل: انتهت مهلة الاتصال، حاول لاحقًا"
-                else -> "فشل التنزيل: ${t.message}"
+                is ModelDownloader.Cancelled -> "وقفنا التنزيل"
+                is java.net.UnknownHostException, is java.net.ConnectException -> "التنزيل ما كملش: النت مش شغال. جرّب تاني لما يرجع."
+                is java.net.SocketTimeoutException -> "التنزيل ما كملش: النت بطيء. جرّب تاني."
+                else -> "التنزيل ما كملش. جرّب تاني."
             }
         } finally {
             downloading = false

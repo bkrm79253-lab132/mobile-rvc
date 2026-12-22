@@ -119,6 +119,7 @@ import com.mobilervc.engine.RmvpeInstaller
 import com.mobilervc.engine.Recorder
 import com.mobilervc.engine.RvcController
 import com.mobilervc.engine.Settings
+import com.mobilervc.engine.VoiceLibrary
 import com.mobilervc.service.VoiceService
 import com.mobilervc.shizuku.RootBridge
 import com.mobilervc.shizuku.ShellBridge
@@ -501,6 +502,33 @@ private fun ModelSection() {
             items = models.map { it.id to it.name },
             placeholder = "لسه مختارناش صوت",
         ) { id -> c.update { st -> st.copy(modelId = id) } }
+        LibrarySection()
+    }
+}
+
+/** The voices that are not inside the app: one line each, one button each. */
+@Composable
+private fun LibrarySection() {
+    val c = RvcController
+    val lib = VoiceLibrary
+    LaunchedEffect(Unit) { lib.load() }
+    val st = lib.state
+    if (st !is VoiceLibrary.State.Ready) return
+    val have = c.models.map { it.id }.toSet()
+    val more = st.voices.filter { v -> !have.contains(v.id) }
+    if (more.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Caption("أصوات تانية، بتنزلها مرة واحدة وبتفضل معاك:")
+        more.forEach { v ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(v.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                SmallButton(
+                    "نزّله (${v.megabytes} ميجا)",
+                    enabled = c.busy == null && !c.downloading && !Converter.converting,
+                    desc = "بينزّل صوت ${v.name}، حجمه ${v.megabytes} ميجا. بعد ما يخلص هتلاقيه في قائمة الأصوات فوق.",
+                ) { c.downloadModel(v.name, v.pthUrl, v.indexUrl, v.pitch) }
+            }
+        }
     }
 }
 
@@ -859,23 +887,23 @@ private fun RmvpeRow() {
     when (val st = RmvpeInstaller.state) {
         is RmvpeInstaller.State.Absent -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val resume = st.partial > 0
-            Caption(if (resume) "نُزِّل %.0f / %.0f م.ب".format(st.partial / 1e6, RmvpeInstaller.SIZE / 1e6) else st.reason, Modifier.weight(1f))
+            Caption(if (resume) "نزل %.0f من %.0f ميجا".format(st.partial / 1e6, RmvpeInstaller.SIZE / 1e6) else st.reason, Modifier.weight(1f))
             // also while a lite APK's base models download: it needs only the graph template
             SmallButton(if (resume) "كمّل التنزيل" else "نزّله دلوقتي (181 ميجا)", filled = true, enabled = RmvpeInstaller.canInstall) { RmvpeInstaller.download() }
         }
         is RmvpeInstaller.State.Downloading -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LinearProgressIndicator(progress = { (st.done.toFloat() / st.total).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Caption("تنزيل RMVPE من %s  %.0f / %.0f م.ب".format(st.source, st.done / 1e6, st.total / 1e6), Modifier.weight(1f))
+                Caption("بينزل… %.0f من %.0f ميجا".format(st.done / 1e6, st.total / 1e6), Modifier.weight(1f))
                 TextButton(onClick = { RmvpeInstaller.cancel() }) { Text("إيقاف مؤقت") }
             }
         }
         RmvpeInstaller.State.Verifying, RmvpeInstaller.State.Installing -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp))
-            Caption(if (st == RmvpeInstaller.State.Verifying) "التحقق من الملف…" else "تثبيت RMVPE…")
+            Caption(if (st == RmvpeInstaller.State.Verifying) "بنتأكد من الملف…" else "بنجهّزه…")
         }
         RmvpeInstaller.State.Ready -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Caption("تم تنزيل RMVPE (181 م.ب)", Modifier.weight(1f))
+            Caption("تم التنزيل (181 ميجا)", Modifier.weight(1f))
             TextButton(onClick = { RmvpeInstaller.delete() }, enabled = !RvcController.running && !Converter.converting,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("حذف") }
         }
