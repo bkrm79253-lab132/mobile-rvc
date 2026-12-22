@@ -4,17 +4,19 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.json.JSONObject
 import java.io.File
 
 /**
- * The extra voices that are not bundled in the APK. They are listed in a small JSON file on our own
- * release, downloaded on demand with progress, imported through the same native importer as a
- * .pth the user picked, and then behave like any other model.
+ * The extra voices that are not bundled in the APK. They are listed in a small text file on our own
+ * release, downloaded on demand with progress, imported through the same native importer as a .pth
+ * the user picked, and then behave like any other voice.
+ *
+ * The manifest is one voice per line, fields separated by "|":
+ *   id | name | note | size in MB | pth url | index url (may be empty)
+ * Lines starting with # are comments. A plain text manifest keeps the parser trivial.
  */
 object PresetCatalog {
-    /** Where the manifest lives: our own release, so no third-party hub is involved. */
-    const val MANIFEST_URL = "https://github.com/bkrm79253-lab132/mobile-rvc/releases/download/voices/voices.json"
+    const val MANIFEST_URL = "https://github.com/bkrm79253-lab132/mobile-rvc/releases/download/voices/voices.txt"
 
     data class Preset(
         val id: String,
@@ -44,26 +46,25 @@ object PresetCatalog {
         error = null
         try {
             val text = ModelDownloader.open(MANIFEST_URL).inputStream().bufferedReader().use { it.readText() }
-            val arr = JSONObject(text).optJSONArray("voices")
             val list = ArrayList<Preset>()
-            if (arr != null) {
-                for (i in 0 until arr.length()) {
-                    val o = arr.optJSONObject(i) ?: continue
-                    val id = o.optString("id")
-                    val pth = o.optString("pth_url")
-                    if (id.isBlank() || pth.isBlank()) continue
-                    val name = o.optString("name").takeIf { it.isNotBlank() } ?: id
-                    list.add(
-                        Preset(
-                            id = id,
-                            name = name,
-                            note = o.optString("note"),
-                            megabytes = o.optDouble("size_mb", 0.0),
-                            pthUrl = pth,
-                            indexUrl = o.optString("index_url").takeIf { it.isNotBlank() },
-                        ),
-                    )
-                }
+            for (line in text.split('\n')) {
+                val row = line.trim()
+                if (row.isEmpty() || row.startsWith("#")) continue
+                val f = row.split('|')
+                if (f.size < 5) continue
+                val id = f[0].trim()
+                val pth = f[4].trim()
+                if (id.isEmpty() || pth.isEmpty()) continue
+                list.add(
+                    Preset(
+                        id = id,
+                        name = f[1].trim().ifEmpty { id },
+                        note = f[2].trim(),
+                        megabytes = f[3].trim().toDoubleOrNull() ?: 0.0,
+                        pthUrl = pth,
+                        indexUrl = f.getOrNull(5)?.trim()?.takeIf { it.isNotEmpty() },
+                    ),
+                )
             }
             presets = list
             loaded = true
