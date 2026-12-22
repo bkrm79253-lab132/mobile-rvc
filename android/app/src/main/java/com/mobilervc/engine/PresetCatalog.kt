@@ -45,7 +45,13 @@ object PresetCatalog {
         loading = true
         error = null
         try {
-            val text = ModelDownloader.open(MANIFEST_URL).inputStream().bufferedReader().use { it.readText() }
+            val conn = ModelDownloader.open(MANIFEST_URL)
+            val text: String
+            try {
+                text = conn.inputStream().bufferedReader().readText()
+            } finally {
+                conn.disconnect()
+            }
             val list = ArrayList<Preset>()
             for (line in text.split('\n')) {
                 val row = line.trim()
