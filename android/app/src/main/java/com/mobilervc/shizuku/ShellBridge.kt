@@ -32,6 +32,16 @@ object ShellBridge {
     /** Something can host the service (or already does). */
     val usable: Boolean get() = shizukuUsable || RootBridge.available
 
+    /**
+     * Why the virtual microphone cannot run on this Android version without root: the redirect is an
+     * AudioPolicy RECORDERS mix, which only a caller holding MODIFY_AUDIO_ROUTING may register, and
+     * AOSP grants that to the shell user from Android 13 (root has it everywhere).
+     */
+    const val NEEDS_ANDROID_13 =
+        "الميكروفون الافتراضي ما يشتغلش على أندرويد ١١ و١٢ من غير روت. لازم أندرويد ١٣ أو أحدث، أو روت. " +
+            "قبل ١٣ النظام ما بيديش Shizuku الصلاحية اللي تحوّل بيها ميكروفون التطبيقات التانية، " +
+            "فواتساب هيسجّل صوتك الحقيقي. لو ما ينفعش تحدّث ولا تعمل روت، حوّل الملف وابعته."
+
     /** Shizuku's state without the "Shizuku " some of its texts start with. */
     val shizukuText: String get() = ShizukuBridge.stateText.removePrefix("Shizuku ")
 
@@ -60,7 +70,15 @@ object ShellBridge {
     fun connect(ctx: Context): IShellAudio? {
         service?.let { if (it.asBinder().pingBinder()) return it }
         ShizukuBridge.refresh()
+        RootBridge.refresh()
         val errors = mutableListOf<String>()
+        // Before Android 13 the shell user cannot register the recording loopback mix, so on a
+        // rooted phone root is tried first even when Shizuku is running.
+        val rootFirst = android.os.Build.VERSION.SDK_INT < 33 && RootBridge.available
+        if (rootFirst) {
+            connectRoot(ctx)?.let { return it }
+            errors += "Root: ${RootBridge.error}"
+        }
         if (shizukuUsable) {
             ShizukuBridge.connect(ctx)?.let {
                 backend = Backend.SHIZUKU
@@ -68,8 +86,7 @@ object ShellBridge {
             }
             errors += "فشل الاتصال بخدمة Shizuku"
         }
-        RootBridge.refresh()
-        if (RootBridge.available) {
+        if (!rootFirst && RootBridge.available) {
             connectRoot(ctx)?.let { return it }
             errors += "Root: ${RootBridge.error}"
         }

@@ -610,6 +610,10 @@ private fun VirtualMicSection() {
             }
         }
         if (root && RootBridge.state == RootBridge.State.DENIED) RootBridge.error?.let { Caption("فشل تشغيل Root: $it") }
+        // No path at all on this Android version: say it here, before he presses start.
+        if (!root && android.os.Build.VERSION.SDK_INT < 33) {
+            Text(ShellBridge.NEEDS_ANDROID_13, style = MaterialTheme.typography.bodyMedium, color = cs.error)
+        }
         SwitchRow("استماع محلي في نفس الوقت", "تسمع صوتك المتغيّر أيضًا", s.monitor) { v -> c.update { it.copy(monitor = v) } }
         SwitchRow("ضجيج خفيف يمنع الصمت", "عندما لا تتكلم لا يُرسَل صمت تام، حتى لا يُحسب التسجيل بلا صوت فيتوقف", s.comfortNoise) { v -> c.update { it.copy(comfortNoise = v) } }
         if (s.comfortNoise) {
@@ -620,6 +624,7 @@ private fun VirtualMicSection() {
                 "عند تشغيل إزالة الضوضاء أو حد الاستجابة يكون الخرج صامتًا تمامًا أثناء عدم الكلام، وبعض التطبيقات تعتبر ذلك عطلًا في الميكروفون فتُنهي التسجيل فورًا؛" +
                 "خيار الضجيج الخفيف يضيف طبقة ضجيج مثل غرفة هادئة على طول التسجيل (الافتراضي −60 د.ب، ارفعه إن استمر الانقطاع)، ويعمل بعد إعادة البدء.\n" +
                 "يلزم Shizuku أو Root، أحدهما. الهاتف المُروَّت لا يحتاج Shizuku: سيطلب صلاحية Root عند البدء (في KernelSU / APatch امنح التطبيق Root من المدير أولًا)، وإن كان Shizuku مصرَّحًا فسيُستخدم أولًا.\n" +
+                "بلا روت: Shizuku يكفي من أندرويد ١٣، أما أندرويد ١١ و١٢ فلا بد فيهما من Root، لأن النظام لا يمنح Shizuku صلاحية تحويل ميكروفون التطبيقات الأخرى قبل ١٣.\n" +
                 "أول استخدام يشغّل خدمة الوصول «ميكروفون RVC الافتراضي» عبر Shizuku / Root، وتُستخدم فقط ليعمل التقاط الصوت المتغيّر مع الرسائل الصوتية في نفس الوقت، ولا تقرأ محتوى الشاشة.")
         ParamSlider("تضخيم الإخراج", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
         Segmented(listOf("تغيير الصوت في الإخراج", "مراقبة الإدخال"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
@@ -959,7 +964,6 @@ private fun ImportDialog(
     initialIndex: Uri? = null,
     title: String = "استيراد صوت RVC",
     onDismiss: () -> Unit,
-    onLibrary: (() -> Unit)? = null,
     onImport: (Uri, Uri?) -> Unit,
 ) {
     var pth by remember { mutableStateOf(initialPth) }
@@ -975,11 +979,6 @@ private fun ImportDialog(
                 Text("استخدم نموذج الاستنتاج الذي يصدّره RVC WebUI (weights/*.pth) مع added_*.index مباشرة، بلا تحويل.")
                 OutlinedButton(onClick = { pickPth.launch(arrayOf("*/*")) }) { Text(pth?.let { store.displayName(it) } ?: "اختيار ملف .pth") }
                 OutlinedButton(onClick = { pickIdx.launch(arrayOf("*/*")) }) { Text(idx?.let { store.displayName(it) } ?: "اختيار ملف .index (اختياري)") }
-                if (onLibrary != null) {
-                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                    Text("لا يوجد ملف صوت؟ اختر من مكتبة الأصوات، بضغطة واحدة يُنزَّل ويُستورد.", style = MaterialTheme.typography.bodySmall)
-                    FilledTonalButton(onClick = onLibrary) { Text("فتح مكتبة الأصوات") }
-                }
             }
         },
         confirmButton = { TextButton(onClick = { pth?.let { onImport(it, idx) } }, enabled = pth != null) { Text("استيراد") } },

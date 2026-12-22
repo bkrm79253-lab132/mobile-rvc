@@ -372,6 +372,12 @@ object RvcController {
             r = JSONObject(Native.start(handle, opts.toString(), -1, -1))
         } else {
             val shell = ShellBridge.connect(app) ?: return "تعذّر تشغيل خدمة الميكروفون الافتراضي: ${ShellBridge.lastError}"
+            // Registering the loopback mix that redirects other apps' recordings needs
+            // MODIFY_AUDIO_ROUTING, which AOSP gives the shell user only from Android 13 (root has
+            // it everywhere). Say so before starting anything: the failure would otherwise surface
+            // as a bare framework error after the models have loaded.
+            val shellUid = runCatching { shell.uid() }.getOrDefault(-1)
+            if (shellUid != 0 && android.os.Build.VERSION.SDK_INT < 33) return ShellBridge.NEEDS_ANDROID_13
             // voice messages need this app's capture to count as accessibility capture
             val a11y = "${app.packageName}/${com.mobilervc.service.MicAccessibilityService::class.java.name}"
             runCatching { shell.ensureAccessibility(a11y) }
@@ -404,7 +410,8 @@ object RvcController {
             }
             if (sr.has("error")) {
                 Native.stop(handle)
-                return "فشل تشغيل جهة ${ShellBridge.name}: ${sr.getString("error")}"
+                return if (sr.optBoolean("user_message")) sr.getString("error")
+                else "فشل تشغيل جهة ${ShellBridge.name}: ${sr.getString("error")}"
             }
             activeShell = shell
             captureMode = 0

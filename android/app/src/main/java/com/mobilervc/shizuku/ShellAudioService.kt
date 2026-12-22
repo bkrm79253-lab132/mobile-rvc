@@ -158,7 +158,8 @@ class ShellAudioService() : IShellAudio.Stub() {
         } catch (t: Throwable) {
             Log.e(TAG, "start", t)
             stopInternal()
-            JSONObject().put("error", "${t.javaClass.simpleName}: ${t.message ?: t.cause?.message}").toString()
+            JSONObject().put("error", "${t.javaClass.simpleName}: ${t.message ?: t.cause?.message}")
+                .put("user_message", t is UserMessage).toString()
         }
 
     // ---------------------------------------------------------------- recording monitor
@@ -451,6 +452,20 @@ class ShellAudioService() : IShellAudio.Stub() {
         }
     }
 
+    /**
+     * The redirect is an AudioPolicy mix of type RECORDERS, and registering one needs
+     * MODIFY_AUDIO_ROUTING. AOSP grants that permission to the shell user only from Android 13, so
+     * on 10-12 the mix cannot be registered at all unless the service runs as root. Say that as a
+     * sentence the user can act on instead of the framework's refusal code.
+     */
+    private fun registrationRefused(res: Int): String =
+        if (Process.myUid() != 0 && Build.VERSION.SDK_INT < 33)
+            "الميكروفون الافتراضي ما يشتغلش على أندرويد ١١ و١٢ من غير روت. لازم أندرويد ١٣ أو أحدث، أو روت. " +
+                "قبل ١٣ النظام ما بيديش Shizuku الصلاحية اللي تحوّل بيها ميكروفون التطبيقات التانية، " +
+                "فواتساب هيسجّل صوتك الحقيقي. لو ما ينفعش تحدّث ولا تعمل روت، حوّل الملف وابعته."
+        else
+            "registerAudioPolicy failed ($res)"
+
     private fun captureAttr(preset: Int): AudioAttributes {
         val b = AudioAttributes.Builder()
         AudioAttributes.Builder::class.java.getMethod("setCapturePreset", Int::class.javaPrimitiveType).invoke(b, preset)
@@ -482,7 +497,7 @@ class ShellAudioService() : IShellAudio.Stub() {
         val pol = pb.javaClass.getMethod("build").invoke(pb)
         val am: AudioManager = ShellEnv.audioManager()
         val res = AudioManager::class.java.getMethod("registerAudioPolicy", policyCls).invoke(am, pol) as Int
-        if (res != 0) throw IllegalStateException("registerAudioPolicy failed ($res)")
+        if (res != 0) throw UserMessage(registrationRefused(res))
         policy = pol
         val t = policyCls.getMethod("createAudioTrackSource", mixCls).invoke(pol, mix) as AudioTrack?
             ?: throw IllegalStateException("createAudioTrackSource returned null")
