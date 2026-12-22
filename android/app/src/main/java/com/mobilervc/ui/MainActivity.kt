@@ -87,6 +87,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -222,6 +223,13 @@ private fun Screen() {
             c.pollStatus()
             delay(if (c.running) 400 else 2000)
         }
+    }
+    // When a conversion finishes, play it and say so: he hears the voice before hunting for a button.
+    val view = LocalView.current
+    LaunchedEffect(Converter.finished) {
+        val done = Converter.finished ?: return@LaunchedEffect
+        if (AudioPreview.playing != done.file) AudioPreview.toggle(done.file)
+        view.announceForAccessibility("خلص التحويل. بسمعك الصوت الجديد دلوقتي.")
     }
     var showImport by remember { mutableStateOf(false) }
     val basePack = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -480,6 +488,15 @@ private fun ModelSection() {
     val current = models.firstOrNull { it.id == s.modelId }
     Section("model", "الصوت اللي هتحول له", summary = current?.name ?: "لسه مختارناش صوت") {
         Caption("اختار الصوت اللي تحب تسمع نفسك بيه.")
+        val recents = c.recentModelIds.mapNotNull { id -> models.firstOrNull { it.id == id } }
+        if (recents.isNotEmpty()) {
+            Caption("آخر الأصوات اللي استخدمتها:")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                recents.forEach { m ->
+                    SmallButton(m.name, filled = m.id == s.modelId) { c.update { it.copy(modelId = m.id) } }
+                }
+            }
+        }
         SelectField(
             text = current?.name ?: "لسه مختارناش صوت",
             items = models.map { it.id to it.name },
@@ -517,6 +534,19 @@ private fun RecordSection() {
             ) { Text("سجل دلوقتي", fontWeight = FontWeight.SemiBold) }
         }
         rec.error?.let { Caption(it) }
+        if (!rec.recording && model != null) {
+            SmallButton("جرب صوتك (٣ ثواني)", enabled = !conv.converting && c.busy == null) {
+                val dir = java.io.File(ctx.filesDir, "recordings")
+                Recorder.start(dir, 3) {
+                    val clip = Recorder.last
+                    if (clip != null) {
+                        conv.useRecording(clip, Recorder.lastSeconds)
+                        conv.start(ctx)
+                    }
+                }?.let { c.message = it }
+            }
+            Caption("هيسجل ٣ ثواني بس، ويحولها ويشغلها ليك عشان تسمع الصوت قبل ما تسجل حاجة طويلة.")
+        }
         if (take != null && !rec.recording) {
             Caption("عندك تسجيل جاهز، مدته ${Converter.clock(rec.lastSeconds)}. اضغط حول التسجيل.")
             if (model == null) {
@@ -970,7 +1000,7 @@ private fun ResultRow(r: Converter.Result, showDelete: Boolean = true) {
         PlayProgress(r.file)
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = { AudioPreview.toggle(r.file) }) { Text(if (AudioPreview.playing == r.file) "وقف السماع" else "اسمع التسجيل") }
-            TextButton(onClick = { runCatching { Converter.share(ctx, r) }.onFailure { RvcController.message = "تعذّرت المشاركة: ${it.message}" } }) { Text("ابعت في واتساب") }
+            TextButton(onClick = { runCatching { Converter.sendToWhatsApp(ctx, r) }.onFailure { RvcController.message = "تعذّرت المشاركة: ${it.message}" } }) { Text("ابعت في واتساب") }
             TextButton(onClick = { Converter.saveToMusic(r) }) { Text("احفظ في الموسيقى") }
             Spacer(Modifier.weight(1f))
             if (showDelete) {

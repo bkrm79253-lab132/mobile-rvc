@@ -34,7 +34,7 @@ object Recorder {
     @Volatile private var stopFlag = false
 
     @SuppressLint("MissingPermission")
-    fun start(dir: File): String? {
+    fun start(dir: File, maxSeconds: Int = MAX_SECONDS, onDone: (() -> Unit)? = null): String? {
         if (recording) return null
         if (RvcController.running) return "أوقف الاستماع أو الميكروفون الافتراضي الأول"
         val min = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
@@ -72,7 +72,7 @@ object Recorder {
                     for (i in 0 until n) out.add(chunk[i])
                     total += n
                     seconds = total / SAMPLE_RATE
-                    if (total >= SAMPLE_RATE * MAX_SECONDS) break
+                    if (total >= SAMPLE_RATE * maxSeconds) break
                 } else if (n < 0) {
                     error = "انقطع التسجيل. جرب تاني."
                     break
@@ -89,6 +89,7 @@ object Recorder {
                     writeWav(file, out.toShortArray(), SAMPLE_RATE)
                     last = file
                     lastSeconds = out.size.toDouble() / SAMPLE_RATE
+                    onDone?.invoke()
                 }.onFailure { error = "مش قادر أحفظ التسجيل. جرب تاني." }
             } else if (error == null) {
                 error = "ما سجلتش حاجة. اضغط سجل تاني واتكلم."

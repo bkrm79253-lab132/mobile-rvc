@@ -31,6 +31,9 @@ object RvcController {
         private set
     var models by mutableStateOf(emptyList<VoiceModel>())
         private set
+    /** The last three voices he actually used, newest first: the top of the voice list. */
+    var recentModelIds by mutableStateOf(emptyList<String>())
+        private set
     var assetsReady by mutableStateOf(false)
         private set
     var installProgress by mutableStateOf<Float?>(null)
@@ -61,6 +64,10 @@ object RvcController {
             android.system.Os.setenv("ADSP_LIBRARY_PATH", "$lib;/vendor/dsp/cdsp;/vendor/lib/rfsa/adsp;/system/lib/rfsa/adsp;/dsp", true)
         }
         settings = Settings.load(app)
+        recentModelIds = runCatching {
+            app.getSharedPreferences("ui", Context.MODE_PRIVATE).getString("recent_models", "")!!
+                .split(',').filter { it.isNotBlank() }
+        }.getOrDefault(emptyList())
         device = runCatching { JSONObject(Native.deviceInfo()) }.getOrNull()
         models = store.list()
         RmvpeInstaller.init(app)
@@ -131,9 +138,20 @@ object RvcController {
 
     fun update(change: (Settings) -> Settings) {
         val s = change(settings)
+        val switched = s.modelId != settings.modelId && s.modelId.isNotBlank()
         settings = s
         Settings.save(app, s)
+        if (switched) rememberVoice(s.modelId)
         pushLive()
+    }
+
+    /** Keeps the three most recently used voices for the shortcuts at the top of the list. */
+    private fun rememberVoice(id: String) {
+        recentModelIds = (listOf(id) + recentModelIds.filter { it != id }).take(3)
+        runCatching {
+            app.getSharedPreferences("ui", Context.MODE_PRIVATE).edit()
+                .putString("recent_models", recentModelIds.joinToString(",")).apply()
+        }
     }
 
     private fun pushLive() {

@@ -253,6 +253,19 @@ object Converter {
         ctx.startActivity(Intent.createChooser(send, "مشاركة ${r.file.name}").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
 
+    /** Opens WhatsApp's own share with the file attached, falling back to the system sheet. */
+    fun sendToWhatsApp(ctx: Context, r: Result) {
+        val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", r.file)
+        val send = Intent(Intent.ACTION_SEND).setType(mime(r)).putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setPackage("com.whatsapp")
+        send.clipData = android.content.ClipData.newRawUri(r.file.name, uri)
+        try {
+            ctx.startActivity(send)
+        } catch (t: Throwable) {
+            share(ctx, r)
+        }
+    }
+
     /** Copies the result into the shared Music/RVC folder (no storage permission needed). */
     fun saveToMusic(r: Result) = io.execute {
         try {
