@@ -115,6 +115,8 @@ import com.mobilervc.engine.Backend
 import com.mobilervc.engine.BaseModelInstaller
 import com.mobilervc.engine.Converter
 import com.mobilervc.engine.RmvpeInstaller
+import com.mobilervc.engine.PresetCatalog
+import com.mobilervc.engine.Recorder
 import com.mobilervc.engine.RvcController
 import com.mobilervc.engine.Settings
 import com.mobilervc.service.VoiceService
@@ -252,22 +254,20 @@ private fun Screen() {
                     }
                 }
             }
-            ModelSection(onImport = { showImport = true })
+            ModelSection()
             when (tab) {
-                AppTab.LOCAL -> {
-                    VoiceSection()
-                    LocalAudioSection()
-                    PerformanceSection()
+                AppTab.CONVERT -> {
+                    RecordSection()
+                    ConvertResultsSection()
+                    AdvancedSection(onImport = { showImport = true })
                 }
                 AppTab.VIRTUAL_MIC -> {
-                    VoiceSection()
                     VirtualMicSection()
-                    PerformanceSection()
+                    AdvancedSection(onImport = { showImport = true })
                 }
-                AppTab.CONVERT -> {
-                    ConvertInputSection()
-                    ConvertParamsSection()
-                    ConvertResultsSection()
+                AppTab.LOCAL -> {
+                    LocalAudioSection()
+                    AdvancedSection(onImport = { showImport = true })
                 }
             }
         }
@@ -361,14 +361,14 @@ private fun BottomBar() {
             val busy = c.busy ?: if (Converter.converting) "جارٍ تحويل الملف…" else null
             val shown = if (c.settings.tab == AppTab.VIRTUAL_MIC) AudioMode.VIRTUAL_MIC else AudioMode.LOCAL
             if (c.running && c.runningMode != shown) {
-                Caption("يعمل الآن بوضع «${modeName(c.runningMode)}». أوقفه ثم ابدأ من جديد للتحويل إلى «${modeName(shown)}».")
+                Caption("شغال دلوقتي على «${modeName(c.runningMode)}». لو عايز تغيره لـ«${modeName(shown)}»، أوقفه الأول وبعدين شغله تاني.")
             }
             if (c.running) {
                 FilledTonalButton(
                     onClick = { VoiceService.stop(ctx) }, modifier = Modifier.fillMaxWidth().height(46.dp),
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer, contentColor = MaterialTheme.colorScheme.onErrorContainer),
-                ) { Text("إيقاف التحويل", fontWeight = FontWeight.SemiBold) }
+                ) { Text(if (shown == AudioMode.VIRTUAL_MIC) "وقف الميكروفون الافتراضي" else "وقف الاستماع", fontWeight = FontWeight.SemiBold) }
             } else {
                 Button(
                     onClick = { VoiceService.start(ctx) }, modifier = Modifier.fillMaxWidth().height(46.dp),
@@ -379,7 +379,7 @@ private fun BottomBar() {
                         Spacer(Modifier.width(8.dp))
                         Text(busy, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     } else {
-                        Text("بدء التحويل", fontWeight = FontWeight.SemiBold)
+                        Text(if (shown == AudioMode.VIRTUAL_MIC) "شغل الميكروفون الافتراضي" else "شغل الاستماع", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -473,34 +473,138 @@ private fun backendSummary(be: org.json.JSONObject?): String =
 
 // ---------------------------------------------------------------------------- sections
 @Composable
-private fun ModelSection(onImport: () -> Unit) {
+private fun ModelSection() {
     val c = RvcController
     val s = c.settings
     val models = c.models
     val current = models.firstOrNull { it.id == s.modelId }
+    Section("model", "الصوت اللي هتحول له", summary = current?.name ?: "لسه مختارناش صوت") {
+        Caption("اختار الصوت اللي تحب تسمع نفسك بيه.")
+        SelectField(
+            text = current?.name ?: "لسه مختارناش صوت",
+            items = models.map { it.id to it.name },
+            placeholder = "لسه مختارناش صوت",
+        ) { id -> c.update { st -> st.copy(modelId = id) } }
+        PresetList()
+    }
+}
+
+/** The record, convert and send card: the whole point of the app on one screen. */
+@Composable
+private fun RecordSection() {
+    val c = RvcController
+    val conv = Converter
+    val rec = Recorder
+    val ctx = LocalContext.current
+    val model = c.models.firstOrNull { it.id == c.settings.modelId }
+    val take = rec.last
+    Section("rec", "سجل صوتك", summary = if (rec.recording) "بيسجل دلوقتي" else "اضغط سجل واتكلم") {
+        Caption("اضغط سجل، اتكلم عادي، وبعدين اضغط وقف. بعد كده اضغط حول التسجيل.")
+        if (rec.recording) {
+            Button(
+                onClick = { rec.stop() },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            ) { Text("وقف التسجيل، سجلت ${rec.secondsText()}", fontWeight = FontWeight.SemiBold) }
+        } else {
+            Button(
+                onClick = {
+                    val dir = java.io.File(ctx.filesDir, "recordings")
+                    Recorder.start(dir)?.let { c.message = it }
+                },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                enabled = c.busy == null && !conv.converting,
+            ) { Text("سجل دلوقتي", fontWeight = FontWeight.SemiBold) }
+        }
+        rec.error?.let { Caption(it) }
+        if (take != null && !rec.recording) {
+            Caption("عندك تسجيل جاهز، مدته ${Converter.clock(rec.lastSeconds)}. اضغط حول التسجيل.")
+            if (model == null) {
+                Caption("محتاج تنزل صوت الأول. اضغط اختار الصوت من فوق، وبعدين نزل أول صوت في القائمة.")
+            } else {
+                Button(
+                    onClick = {
+                        conv.useRecording(take, rec.lastSeconds)
+                        conv.start(ctx)?.let { c.message = it }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    enabled = !conv.converting && c.busy == null,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                ) { Text("حول التسجيل لصوت ${model.name}", fontWeight = FontWeight.SemiBold) }
+            }
+        }
+        if (conv.converting) Caption("بحول صوتك… استنى شوية، وبعد ما يخلص هتلاقي التسجيل تحت.")
+    }
+}
+
+/** Everything technical, behind one row that says he does not need it. */
+@Composable
+private fun AdvancedSection(onImport: () -> Unit) {
+    Section("adv", "إعدادات متقدمة", summary = "مش محتاج تفتحها في العادي", defaultOpen = false) {
+        Caption("مش محتاج تفتحها في العادي. لو الصوت طالع وحش، جرب تغير الطبقة بس.")
+        VoiceFileSection(onImport)
+        VoiceSection()
+        ConvertParamsSection()
+        ConvertInputSection()
+        PerformanceSection()
+    }
+}
+
+/** Importing a voice from a file, and attaching its helper file. */
+@Composable
+private fun VoiceFileSection(onImport: () -> Unit) {
+    val c = RvcController
+    val models = c.models
+    val current = models.firstOrNull { it.id == c.settings.modelId }
     val indexPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val m = c.models.firstOrNull { it.id == c.settings.modelId }
         if (uri != null && m != null) c.attachIndex(m, uri)
     }
-    Section("model", "أصوات بشرية", summary = current?.name ?: "لم يُختر صوت") {
-        SelectField(
-            text = current?.let { "${it.name} (${it.version}، ${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""})" } ?: "لم يُختر صوت",
-            items = models.map { it.id to "${it.name} (${it.version}، ${it.sampleRate / 1000}k${if (it.hasIndex) "، مع الفهرس" else ""})" },
-            placeholder = "لا يوجد صوت بعد، استورد ملف .pth أولًا",
-        ) { id -> c.update { st -> st.copy(modelId = id) } }
+    Section("voicefiles", "ملفات الأصوات", summary = "استيراد صوت من ملف", defaultOpen = false) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val idle = c.busy == null && !Converter.converting
-            SmallButton("استيراد .pth", filled = true, enabled = c.assetsReady && idle, onClick = onImport)
-            SmallButton(if (current?.hasIndex == true) "تغيير .index" else "إضافة .index", enabled = current != null && idle) {
+            SmallButton("استيراد ملف صوت", filled = true, enabled = c.assetsReady && idle, onClick = onImport)
+            SmallButton(if (current?.hasIndex == true) "تغيير ملف المساعدة" else "إضافة ملف مساعدة", enabled = current != null && idle) {
                 indexPicker.launch(arrayOf("*/*"))
             }
             Spacer(Modifier.weight(1f))
             if (current != null) {
                 TextButton(onClick = { c.deleteModel(current) }, enabled = !c.running && !Converter.converting,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("حذف") }
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("حذف الصوت") }
             }
         }
     }
+}
+
+@Composable
+private fun PresetList() {
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { thread(name = "presets") { PresetCatalog.load() } }
+    val have = RvcController.models.map { it.id }.toSet()
+    val more = PresetCatalog.presets.filter { it.id !in have }
+    if (more.isEmpty()) {
+        PresetCatalog.error?.let { Caption(it) }
+        return
+    }
+    Caption("أصوات إضافية تُنزَّل عند الطلب:")
+    more.forEach { p ->
+        val busy = PresetCatalog.downloading == p.id
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(p.name, style = MaterialTheme.typography.bodyLarge)
+                Caption(if (p.note.isNotBlank()) p.note else "%.0f م.ب".format(p.megabytes))
+            }
+            SmallButton(
+                if (busy) "%d%%".format((PresetCatalog.progress * 100).roundToInt()) else "تنزيل",
+                filled = !busy,
+                enabled = PresetCatalog.downloading == null,
+            ) { thread(name = "preset-${p.id}") { PresetCatalog.download(ctx, p) } }
+        }
+    }
+    PresetCatalog.error?.let { Caption(it) }
 }
 
 @Composable
@@ -570,10 +674,10 @@ private fun PerformanceSection() {
 private fun LocalAudioSection() {
     val c = RvcController
     val s = c.settings
-    Section("audio", "استماع محلي", summary = "التضخيم %.1f×".format(s.outputGain) + if (s.passthrough) " · مراقبة الإدخال" else "") {
-        Caption("الميكروفون ← تغيير الصوت ← السماعة. البس السماعة ثم اضغط «بدء التحويل» لتجنّب الصفير.")
-        ParamSlider("تضخيم الإخراج", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
-        Segmented(listOf("تغيير الصوت في الإخراج", "مراقبة الإدخال"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
+    Section("audio", "استماع محلي", summary = if (s.passthrough) "بتسمع نفسك" else "بتسمع الصوت المتغير") {
+        Caption("ده بيخليك تسمع صوتك المتغير في السماعة وانت بتتكلم. البس السماعة الأول عشان ما يحصلش صفير، وبعدين اضغط شغل الاستماع.")
+        ParamSlider("علو الصوت في السماعة", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
+        Segmented(listOf("تسمع الصوت المتغير", "تسمع صوتك الحقيقي كمان"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
     }
 }
 
@@ -586,7 +690,8 @@ private fun VirtualMicSection() {
     // rooted devices need no Shizuku: the service then runs as root through su
     val root = RootBridge.available
     val shizukuOk = ShellBridge.shizukuUsable
-    Section("vmic", "ميكروفون افتراضي", summary = ShellBridge.stateText + if (s.monitor) " · استماع محلي" else "") {
+    Section("vmic", "ميكروفون افتراضي", summary = if (ShellBridge.usable) "جاهز" else "محتاج خطوة منك") {
+        Caption("ده بيخلي واتساب يسمع صوتك المتغير في المكالمات والرسائل الصوتية. شغله الأول، وبعدين افتح واتساب وسجل عادي.")
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 32.dp)) {
             Label("Shizuku")
             Text(ShellBridge.shizukuText + if (root && !shizukuOk) " · لا يلزم مع وجود Root" else "", Modifier.weight(1f),
@@ -626,8 +731,8 @@ private fun VirtualMicSection() {
                 "يلزم Shizuku أو Root، أحدهما. الهاتف المُروَّت لا يحتاج Shizuku: سيطلب صلاحية Root عند البدء (في KernelSU / APatch امنح التطبيق Root من المدير أولًا)، وإن كان Shizuku مصرَّحًا فسيُستخدم أولًا.\n" +
                 "بلا روت: Shizuku يكفي من أندرويد ١٣، أما أندرويد ١١ و١٢ فلا بد فيهما من Root، لأن النظام لا يمنح Shizuku صلاحية تحويل ميكروفون التطبيقات الأخرى قبل ١٣.\n" +
                 "أول استخدام يشغّل خدمة الوصول «ميكروفون RVC الافتراضي» عبر Shizuku / Root، وتُستخدم فقط ليعمل التقاط الصوت المتغيّر مع الرسائل الصوتية في نفس الوقت، ولا تقرأ محتوى الشاشة.")
-        ParamSlider("تضخيم الإخراج", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
-        Segmented(listOf("تغيير الصوت في الإخراج", "مراقبة الإدخال"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
+        ParamSlider("علو الصوت في السماعة", s.outputGain, 0f..3f, 29, "%.1f×".format(s.outputGain)) { v -> c.update { it.copy(outputGain = v) } }
+        Segmented(listOf("تسمع الصوت المتغير", "تسمع صوتك الحقيقي كمان"), if (s.passthrough) 1 else 0) { i -> c.update { it.copy(passthrough = i == 1) } }
     }
 }
 
@@ -640,7 +745,7 @@ private fun VirtualMicSection() {
 private fun TabBar() {
     val c = RvcController
     val cs = MaterialTheme.colorScheme
-    val tabs = listOf(AppTab.LOCAL to "استماع محلي", AppTab.VIRTUAL_MIC to "ميكروفون افتراضي", AppTab.CONVERT to "تحويل ملف")
+    val tabs = listOf(AppTab.CONVERT to "سجل صوتك", AppTab.VIRTUAL_MIC to "ميكروفون افتراضي", AppTab.LOCAL to "استماع محلي")
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).clip(RoundedCornerShape(14.dp))
             .background(cs.surfaceContainerHighest).padding(4.dp),
@@ -843,9 +948,9 @@ private fun ConvertParamsSection() {
 @Composable
 private fun ConvertResultsSection() {
     val results = Converter.results
-    Section("cresults", "نتائج التحويل", summary = if (results.isEmpty()) "لا يوجد" else "${results.size} ملف") {
+    Section("cresults", "التسجيلات", summary = if (results.isEmpty()) "لسه مفيش" else "${results.size} تسجيل") {
         if (results.isEmpty()) {
-            Caption("ستظهر الملفات المحوَّلة هنا، ويمكنك سماعها أو مشاركتها أو حفظها في «الموسيقى/RVC».")
+            Caption("التسجيلات اللي حولتها هتلاقيها هنا. اضغط اسمع التسجيل تسمعه، أو ابعت في واتساب تبعته.")
         }
         results.forEachIndexed { i, r ->
             if (i > 0) HorizontalDivider(Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -861,12 +966,12 @@ private fun ResultRow(r: Converter.Result, showDelete: Boolean = true) {
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(r.file.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Caption("${Converter.clock(r.durationS)} · ${sizeText(r.size)} · ${r.format.uppercase()} · ${r.model} الطبقة %+d".format(r.pitch))
+        Caption("${Converter.clock(r.durationS)} · ${sizeText(r.size)} · صوت ${r.model}")
         PlayProgress(r.file)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { AudioPreview.toggle(r.file) }) { Text(if (AudioPreview.playing == r.file) "إيقاف" else "تشغيل") }
-            TextButton(onClick = { runCatching { Converter.share(ctx, r) }.onFailure { RvcController.message = "تعذّرت المشاركة: ${it.message}" } }) { Text("مشاركة") }
-            TextButton(onClick = { Converter.saveToMusic(r) }) { Text("حفظ في الموسيقى") }
+            TextButton(onClick = { AudioPreview.toggle(r.file) }) { Text(if (AudioPreview.playing == r.file) "وقف السماع" else "اسمع التسجيل") }
+            TextButton(onClick = { runCatching { Converter.share(ctx, r) }.onFailure { RvcController.message = "تعذّرت المشاركة: ${it.message}" } }) { Text("ابعت في واتساب") }
+            TextButton(onClick = { Converter.saveToMusic(r) }) { Text("احفظ في الموسيقى") }
             Spacer(Modifier.weight(1f))
             if (showDelete) {
                 TextButton(onClick = {
@@ -903,7 +1008,7 @@ private fun ConvertBar() {
         ) {
             when {
                 c.running -> {
-                    Caption("تغيير الصوت المباشر (${modeName(c.runningMode)}) يعمل الآن، أوقفه أولًا لتحويل ملف.")
+                    Caption("في حاجة شغالة دلوقتي. أوقفها الأول عشان تحول تسجيل.")
                     FilledTonalButton(
                         onClick = { VoiceService.stop(ctx) }, modifier = Modifier.fillMaxWidth().height(46.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -914,7 +1019,7 @@ private fun ConvertBar() {
                     val p = conv.progress
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(if (p <= 0f) "تحميل الصوت…" else "جارٍ التحويل %d%%".format((p * 100).roundToInt()),
+                            Text(if (p <= 0f) "بحول صوتك…" else "بحول صوتك… %d%%".format((p * 100).roundToInt()),
                                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                             if (p <= 0f) LinearProgressIndicator(Modifier.fillMaxWidth().height(4.dp))
                             else LinearProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth().height(4.dp))
@@ -929,15 +1034,15 @@ private fun ConvertBar() {
                 else -> {
                     val model = c.models.firstOrNull { it.id == c.settings.modelId }
                     val why = when {
-                        !c.assetsReady -> "النموذج الأساسي غير جاهز"
-                        model == null -> "اختر صوتًا أو استورده من الأعلى أولًا"
-                        conv.input == null -> "اختر ملف صوت أولًا"
+                        !c.assetsReady -> "الملفات الأساسية لسه بتتظبط، استنى شوية"
+                        model == null -> "محتاج تنزل صوت الأول"
+                        conv.input == null -> "سجل صوتك الأول"
                         else -> null
                     }
                     Button(
                         onClick = { conv.start(ctx)?.let { c.message = it } }, modifier = Modifier.fillMaxWidth().height(46.dp),
                         enabled = why == null && c.busy == null && !conv.staging && c.installProgress == null,
-                    ) { Text(why ?: "بدء التحويل", fontWeight = FontWeight.SemiBold) }
+                    ) { Text(why ?: "حول التسجيل", fontWeight = FontWeight.SemiBold) }
                 }
             }
         }
@@ -1166,7 +1271,7 @@ private fun SlimSlider(label: String, value: Float, range: ClosedFloatingPointRa
         modifier.height(36.dp)
             .onSizeChanged { width = it.width }
             .semantics {
-                contentDescription = label
+                contentDescription = "$label، اسحب يمين أو شمال لتغيير القيمة"
                 progressBarRangeInfo = ProgressBarRangeInfo(value, range)
                 setProgress { v -> set(v.coerceIn(range)); true }
             }
@@ -1194,7 +1299,9 @@ private fun SlimSlider(label: String, value: Float, range: ClosedFloatingPointRa
 @Composable
 private fun SwitchRow(label: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp)).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp))
+            .semantics { contentDescription = label + (hint?.let { ". $it" } ?: "") + if (checked) ". مفعّل" else ". مقفول" }
+            .toggleable(checked, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(vertical = 3.dp)) {

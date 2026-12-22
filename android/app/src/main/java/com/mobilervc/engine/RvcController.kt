@@ -65,7 +65,10 @@ object RvcController {
         models = store.list()
         RmvpeInstaller.init(app)
         BaseModelInstaller.init(app)
-        worker.execute { installAssets() }
+        worker.execute {
+            installBundledVoices()
+            installAssets()
+        }
         Converter.init(app)
     }
 
@@ -137,6 +140,29 @@ object RvcController {
         val s = settings
         if (handle != 0L) {
             Native.setParams(handle, s.pitch, s.formant, s.indexRate, s.rmsMixRate, s.threshold, s.inputNoiseReduce, s.outputNoiseReduce)
+        }
+    }
+
+
+    /**
+     * Voices that ship inside the APK (assets/voices/bundled.json lists them) are imported once, so
+     * the app has a usable voice the moment it opens; with none chosen yet, the first one is used.
+     */
+    private fun installBundledVoices() {
+        runCatching {
+            val text = app.assets.open("voices/bundled.json").bufferedReader().use { it.readText() }
+            val arr = JSONObject(text).optJSONArray("voices") ?: return@runCatching
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val id = o.optString("id")
+                val asset = o.optString("asset")
+                if (id.isBlank() || asset.isBlank()) continue
+                runCatching { store.importBundled(asset, id, o.optString("name").ifBlank { id }) }
+            }
+            models = store.list()
+            if (settings.modelId.isBlank()) {
+                models.firstOrNull()?.let { m -> update { it.copy(modelId = m.id) } }
+            }
         }
     }
 

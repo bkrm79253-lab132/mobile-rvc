@@ -124,6 +124,11 @@ object Converter {
     }
 
     // ------------------------------------------------------------------ conversion
+    /** Uses a fresh microphone recording as the file to convert. */
+    fun useRecording(file: java.io.File, durationS: Double) {
+        input = Input(file, "تسجيل.wav", durationS, "تسجيل من الميكروفون")
+    }
+
     /** Starts converting [input] with the current settings; null, or why it cannot start. */
     fun start(ctx: Context): String? {
         val c = RvcController

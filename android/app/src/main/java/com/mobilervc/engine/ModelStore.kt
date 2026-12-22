@@ -85,6 +85,57 @@ class ModelStore(private val ctx: Context) {
         return list().first { it.id == id }
     }
 
+
+    /**
+     * Imports a voice that ships inside the APK (assets/<assetDir>/model.pth, optional model.index)
+     * under a stable id, once. Returns the model, or null when it was already imported.
+     */
+    fun importBundled(assetDir: String, id: String, name: String): VoiceModel? {
+        val dir = File(root, id)
+        if (File(dir, "model.json").isFile) return null
+        val cache = File(ctx.cacheDir, "bundled").apply { mkdirs() }
+        val pth = File(cache, "$id.pth")
+        val idx = File(cache, "$id.index")
+        ctx.assets.open("$assetDir/model.pth").use { input -> pth.outputStream().use { input.copyTo(it, 1 shl 20) } }
+        val hasIndex = runCatching {
+            ctx.assets.open("$assetDir/model.index").use { input -> idx.outputStream().use { input.copyTo(it, 1 shl 20) } }
+            true
+        }.getOrDefault(false)
+        try {
+            val r = JSONObject(
+                Native.importModel(
+                    AssetInstaller.baseDir(ctx).absolutePath, pth.absolutePath,
+                    if (hasIndex) idx.absolutePath else "", dir.absolutePath, name,
+                ),
+            )
+            if (r.has("error")) throw IllegalArgumentException(r.getString("error"))
+        } catch (t: Throwable) {
+            dir.deleteRecursively()
+            throw t
+        } finally {
+            pth.delete()
+            idx.delete()
+        }
+        return list().firstOrNull { it.id == id }
+    }
+
+    /** Imports a preset downloaded from our own release as a model with a stable id. */
+    fun importPresetFile(pth: File, index: File?, id: String, name: String): VoiceModel {
+        val dir = File(root, id)
+        if (File(dir, "model.json").isFile) return list().first { it.id == id }
+        val r = JSONObject(
+            Native.importModel(
+                AssetInstaller.baseDir(ctx).absolutePath, pth.absolutePath,
+                index?.absolutePath ?: "", dir.absolutePath, name,
+            ),
+        )
+        if (r.has("error")) {
+            dir.deleteRecursively()
+            throw IllegalArgumentException(r.getString("error"))
+        }
+        return list().first { it.id == id }
+    }
+
     fun attachIndex(model: VoiceModel, index: Uri) {
         val f = copyToCache(index, "model.index")
         try {

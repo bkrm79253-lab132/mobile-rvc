@@ -57,7 +57,7 @@ data class Settings(
     // virtual mic: a faint noise floor instead of digital silence (apps abort "dead" recordings)
     val comfortNoise: Boolean = true,
     val comfortNoiseDb: Float = -60f, // dBFS RMS
-    val tab: AppTab = AppTab.LOCAL,
+    val tab: AppTab = AppTab.CONVERT,
     // file conversion: RVC WebUI 模型推理 settings and defaults
     val convPitch: Int = 0,
     val convIndexRate: Float = 0.75f,
