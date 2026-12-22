@@ -116,7 +116,6 @@ import com.mobilervc.engine.Backend
 import com.mobilervc.engine.BaseModelInstaller
 import com.mobilervc.engine.Converter
 import com.mobilervc.engine.RmvpeInstaller
-import com.mobilervc.engine.PresetCatalog
 import com.mobilervc.engine.Recorder
 import com.mobilervc.engine.RvcController
 import com.mobilervc.engine.Settings
@@ -502,7 +501,6 @@ private fun ModelSection() {
             items = models.map { it.id to it.name },
             placeholder = "لسه مختارناش صوت",
         ) { id -> c.update { st -> st.copy(modelId = id) } }
-        PresetList()
     }
 }
 
@@ -606,36 +604,6 @@ private fun VoiceFileSection(onImport: () -> Unit) {
     }
 }
 
-@Composable
-private fun PresetList() {
-    val ctx = LocalContext.current
-    LaunchedEffect(Unit) { thread(name = "presets") { PresetCatalog.load() } }
-    val have = RvcController.models.map { it.id }.toSet()
-    val more = PresetCatalog.presets.filter { it.id !in have }
-    if (more.isEmpty()) {
-        PresetCatalog.error?.let { Caption(it) }
-        return
-    }
-    Caption("أصوات إضافية تُنزَّل عند الطلب:")
-    more.forEach { p ->
-        val busy = PresetCatalog.downloading == p.id
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).padding(horizontal = 4.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(p.name, style = MaterialTheme.typography.bodyLarge)
-                Caption(if (p.note.isNotBlank()) p.note else "%.0f م.ب".format(p.megabytes))
-            }
-            SmallButton(
-                if (busy) "%d%%".format((PresetCatalog.progress * 100).roundToInt()) else "تنزيل",
-                filled = !busy,
-                enabled = PresetCatalog.downloading == null,
-            ) { thread(name = "preset-${p.id}") { PresetCatalog.download(ctx, p) } }
-        }
-    }
-    PresetCatalog.error?.let { Caption(it) }
-}
 
 @Composable
 private fun VoiceSection() {
