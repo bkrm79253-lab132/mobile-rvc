@@ -616,10 +616,18 @@ private fun VoiceFileSection(onImport: () -> Unit) {
         val m = c.models.firstOrNull { it.id == c.settings.modelId }
         if (uri != null && m != null) c.attachIndex(m, uri)
     }
+    val voicePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) c.importVoiceFiles(uris)
+    }
     Section("voicefiles", "ملفات الأصوات", summary = "استيراد صوت من ملف", defaultOpen = false) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val idle = c.busy == null && !Converter.converting
-            SmallButton("استيراد ملف صوت", filled = true, enabled = c.assetsReady && idle, onClick = onImport)
+            SmallButton(
+                "إضافة صوت",
+                filled = true,
+                enabled = c.assetsReady && idle,
+                desc = "بتختار ملف الصوت من الموبايل. لو الصوت جايب أجزاء، اختار الأجزاء كلها مع الملف الصغير اللي بيشرحها، والتطبيق بيجمعها ويجهّزها لوحده.",
+            ) { voicePicker.launch(arrayOf("*/*")) }
             SmallButton(if (current?.hasIndex == true) "تغيير ملف المساعدة" else "إضافة ملف مساعدة", enabled = current != null && idle) {
                 indexPicker.launch(arrayOf("*/*"))
             }

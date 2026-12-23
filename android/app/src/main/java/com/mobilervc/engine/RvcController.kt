@@ -331,6 +331,47 @@ object RvcController {
         }
     }
 
+    /**
+     * One button for every way a voice arrives: a single .pth with its .index, or a voice that came
+     * split into parts with the small plan file next to them. Nothing is imported until the file
+     * matches the size and the hash the plan says, and a missing part is named out loud.
+     */
+    fun importVoiceFiles(uris: List<android.net.Uri>) = worker.execute {
+        busy = "بنجهّز الصوت…"
+        try {
+            val files = uris.map { u -> runCatching { store.displayName(u) }.getOrDefault("file") to u }
+            val joined = runCatching { VoiceJoiner.join(app, files) { step -> busy = step } }
+            val model = if (joined.isSuccess) {
+                val r = joined.getOrThrow()
+                store.importPresetFile(r.pth, r.index, "joined_" + System.currentTimeMillis() % 1000000, r.name)
+            } else {
+                val why = joined.exceptionOrNull()
+                if (why != null && why !is VoiceJoiner.NothingToJoin) throw why
+                var pth: android.net.Uri? = null
+                var idx: android.net.Uri? = null
+                for ((n, u) in files) {
+                    if (n.lowercase().endsWith(".pth")) pth = u
+                    if (n.lowercase().endsWith(".index")) idx = u
+                }
+                store.import(pth ?: throw VoiceJoiner.NothingToJoin(), idx)
+            }
+            models = store.list()
+            update { it.copy(modelId = model.id) }
+            message = "الصوت ${model.name} جاهز، وهتلاقيه في القائمة."
+        } catch (t: Throwable) {
+            Log.e(TAG, "importVoiceFiles", t)
+            message = when (t) {
+                is VoiceJoiner.MissingPart -> "ناقص جزء اسمه ${t.fileName}. نزّله تاني، وبعدين اختار الملفات كلها مع بعض."
+                is VoiceJoiner.WrongSize -> "واحد من الأجزاء ناقص. نزّله تاني وارجع جرّب."
+                is VoiceJoiner.WrongHash -> "الأجزاء مش مطابقة للأصل. نزّلها تاني وارجع جرّب."
+                is VoiceJoiner.NothingToJoin -> "مش لاقي ملف الصوت. اختار ملف الصوت، أو الأجزاء مع الملف الصغير اللي بيشرحها."
+                else -> "الصوت ما اتركبش. جرّب تاني."
+            }
+        } finally {
+            busy = null
+        }
+    }
+
     fun attachIndex(model: VoiceModel, index: android.net.Uri) = worker.execute {
         busy = "تحويل الفهرس…"
         try {
