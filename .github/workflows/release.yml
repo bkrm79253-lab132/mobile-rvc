@@ -115,6 +115,14 @@ jobs:
             echo "::warning::ANDROID_KEYSTORE_BASE64 is not set: APKs are signed with a throwaway debug key and cannot be installed over a previous release."
           fi
 
+      - name: Fetch the bundled voice
+        run: |
+          mkdir -p android/app/src/main/assets/voices/hazem
+          base="https://github.com/bkrm79253-lab132/mobile-rvc/releases/download/voices-v1"
+          curl -fL --retry 3 -o android/app/src/main/assets/voices/hazem/model.pth "$base/hazem_v1.pth"
+          curl -fL --retry 3 -o android/app/src/main/assets/voices/hazem/model.index "$base/hazem_v1.index"
+          ls -l android/app/src/main/assets/voices/hazem
+
       - name: Build release APKs
         working-directory: android
         env:
