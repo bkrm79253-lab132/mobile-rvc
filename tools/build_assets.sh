@@ -11,12 +11,37 @@ PY="${PYTHON:-python3}"
 HUBERT="${HUBERT_DIR:-$ROOT/build/hubert_base}"
 HF="https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base"
 
+# Hugging Face cancels long HTTP/2 streams partway through a large file (curl error 92), and a
+# cancelled stream used to fail the whole build. Download over HTTP/1.1, resume instead of
+# restarting, and keep trying before giving up.
+fetch() {  # url out label
+  local url="$1" out="$2" label="$3" try=0 code=0
+  while [ "$try" -lt 12 ]; do
+    try=$((try + 1))
+    if curl -fL --http1.1 -C - --connect-timeout 30 --max-time 1200 -o "$out" "$url"; then
+      return 0
+    fi
+    code=$?
+    if [ "$code" = 33 ]; then rm -f "$out"; fi   # no range support: start over
+    echo "[assets] $label: attempt $try failed (curl $code), resuming"
+    sleep 5
+  done
+  return 1
+}
+
 if [ ! -f "$HUBERT/pytorch_model.bin" ]; then
   echo "[assets] downloading RVC hubert_base (Transformers format, ~190 MB)"
   mkdir -p "$HUBERT"
   for f in config.json preprocessor_config.json pytorch_model.bin; do
-    curl -fL --retry 3 -o "$HUBERT/$f" "$HF/$f"
+    if ! fetch "$HF/$f" "$HUBERT/$f" "$f"; then
+      echo "[assets] $f from the mirror"
+      fetch "https://hf-mirror.com/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/$f" "$HUBERT/$f" "$f (mirror)" || true
+    fi
+    [ -s "$HUBERT/$f" ] || { echo "[assets] could not download $f"; exit 1; }
   done
+  size=$(wc -c < "$HUBERT/pytorch_model.bin")
+  echo "[assets] hubert weights: $size bytes"
+  [ "$size" -gt 150000000 ] || { echo "[assets] hubert weights look truncated ($size bytes)"; exit 1; }
 fi
 
 TMP="$OUT.tmp"
